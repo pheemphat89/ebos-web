@@ -1,70 +1,206 @@
-/**
- * Minimal bilingual layer for application chrome.
- *
- * CLIENT-SAFE. This file must never import next/headers or any other
- * server-only API: Sidebar, TopNavbar and BottomNav are Client Components
- * and pull `tr` from here, so a server import would break the whole app at
- * runtime. Reading the cookie lives in i18n-server.ts instead.
- *
- * Scoped deliberately to navigation and shell copy — the strings a user
- * sees on every screen. Page-level content is translated in its own
- * feature, so this file does not grow into a global string dump that
- * every feature has to reach into.
- *
- * Thai is the default: the product targets Thai SMEs, so English is the
- * alternative rather than the baseline.
- */
+export type Lang = 'en' | 'th'
 
-export type Lang = "th" | "en";
+export const t: Record<string, Record<Lang, string>> = {
+  // Nav
+  dashboard: { en: 'Dashboard', th: 'แดชบอร์ด' },
+  analysis: { en: 'Analysis', th: 'การวิเคราะห์' },
+  report: { en: 'Report', th: 'รายงาน' },
+  aiAgents: { en: 'AI Agents', th: 'AI เอเจนต์' },
+  sales: { en: 'Sales', th: 'การขาย' },
+  purchase: { en: 'Purchase', th: 'การจัดซื้อ' },
+  finance: { en: 'Finance', th: 'การเงิน' },
+  inventory: { en: 'Inventory', th: 'คลังสินค้า' },
+  dataSetup: { en: 'Data Setup', th: 'ตั้งค่าข้อมูล' },
+  settings: { en: 'Settings', th: 'การตั้งค่า' },
+  // Execution
+  execution: { en: 'Execution', th: 'บันทึกข้อมูล' },
+  salesEntry: { en: 'Sales Record', th: 'บันทึกการขาย' },
+  poEntry: { en: 'Purchase / PO', th: 'สั่งซื้อ / PO' },
+  arApEntry: { en: 'AR / AP', th: 'ลูกหนี้ / เจ้าหนี้' },
+  // Planning
+  planning: { en: 'Planning', th: 'การวางแผน' },
+  budgetForecast: { en: 'Budget & Forecast', th: 'งบประมาณ & คาดการณ์' },
+  // Reports
+  pnlReport: { en: 'P&L Report', th: 'รายงาน P&L' },
+  psiReport: { en: 'PSI Report', th: 'รายงาน PSI' },
+  // Dashboard KPIs
+  totalRevenue: { en: 'Total Revenue', th: 'รายได้รวม' },
+  totalOrders: { en: 'Total Orders', th: 'คำสั่งซื้อรวม' },
+  totalExpenses: { en: 'Total Expenses', th: 'ค่าใช้จ่ายรวม' },
+  netProfit: { en: 'Net Profit', th: 'กำไรสุทธิ' },
+  grossMargin: { en: 'Gross Margin', th: 'อัตรากำไรขั้นต้น' },
+  newCustomers: { en: 'New Customers', th: 'ลูกค้าใหม่' },
+  vsLastMonth: { en: 'vs last month', th: 'เทียบเดือนที่แล้ว' },
+  revenueOverview: { en: 'Revenue Overview', th: 'ภาพรวมรายได้' },
+  topProducts: { en: 'Top Products', th: 'สินค้าขายดี' },
+  recentOrders: { en: 'Recent Orders', th: 'คำสั่งซื้อล่าสุด' },
+  expenseBreakdown: { en: 'Expense Breakdown', th: 'รายละเอียดค่าใช้จ่าย' },
+  productName: { en: 'Product', th: 'สินค้า' },
+  revenue: { en: 'Revenue', th: 'รายได้' },
+  units: { en: 'Units', th: 'หน่วย' },
+  orderId: { en: 'Order ID', th: 'รหัสคำสั่งซื้อ' },
+  customer: { en: 'Customer', th: 'ลูกค้า' },
+  amount: { en: 'Amount', th: 'จำนวนเงิน' },
+  status: { en: 'Status', th: 'สถานะ' },
+  date: { en: 'Date', th: 'วันที่' },
+  paid: { en: 'Paid', th: 'ชำระแล้ว' },
+  pending: { en: 'Pending', th: 'รอดำเนินการ' },
+  cancelled: { en: 'Cancelled', th: 'ยกเลิก' },
+  thisMonth: { en: 'This Month', th: 'เดือนนี้' },
+  goodMorning: { en: 'Good morning', th: 'สวัสดีตอนเช้า' },
+  welcomeBack: { en: 'Welcome back', th: 'ยินดีต้อนรับกลับ' },
+  searchPlaceholder: { en: 'Search...', th: 'ค้นหา...' },
+  notifications: { en: 'Notifications', th: 'การแจ้งเตือน' },
+  viewAll: { en: 'View all', th: 'ดูทั้งหมด' },
+  inventory2: { en: 'Inventory', th: 'คลังสินค้า' },
+  lowStock: { en: 'Low Stock Alert', th: 'สินค้าใกล้หมด' },
+  items: { en: 'items', th: 'รายการ' },
+  // Sales
+  salesPerformance: { en: 'Sales Performance', th: 'ผลการขาย' },
+  monthlySales: { en: 'Monthly Sales', th: 'ยอดขายรายเดือน' },
+  salesByChannel: { en: 'Sales by Channel', th: 'ยอดขายตามช่องทาง' },
+  target: { en: 'Target', th: 'เป้าหมาย' },
+  actual: { en: 'Actual', th: 'จริง' },
+  // Finance
+  cashFlow: { en: 'Cash Flow', th: 'กระแสเงินสด' },
+  income: { en: 'Income', th: 'รายรับ' },
+  expense: { en: 'Expense', th: 'รายจ่าย' },
+  balance: { en: 'Balance', th: 'ยอดคงเหลือ' },
+  bankAccount: { en: 'Bank Account', th: 'บัญชีธนาคาร' },
+  payable: { en: 'Accounts Payable', th: 'เจ้าหนี้การค้า' },
+  receivable: { en: 'Accounts Receivable', th: 'ลูกหนี้การค้า' },
+  // AI
+  chatWithAI: { en: 'Chat with AI', th: 'สนทนากับ AI' },
+  askAnything: { en: 'Ask anything about your business...', th: 'ถามอะไรก็ได้เกี่ยวกับธุรกิจของคุณ...' },
+  send: { en: 'Send', th: 'ส่ง' },
+  // Inventory
+  stockLevel: { en: 'Stock Level', th: 'ระดับสต็อก' },
+  reorderPoint: { en: 'Reorder Point', th: 'จุดสั่งซื้อใหม่' },
+  sku: { en: 'SKU', th: 'รหัสสินค้า' },
+  category: { en: 'Category', th: 'หมวดหมู่' },
+  inStock: { en: 'In Stock', th: 'มีในสต็อก' },
+  outOfStock: { en: 'Out of Stock', th: 'หมดสต็อก' },
+  // Execution form
+  addNew: { en: '+ Add New', th: '+ เพิ่มใหม่' },
+  addRecord: { en: 'Add Record', th: 'เพิ่มรายการ' },
+  editRecord: { en: 'Edit Record', th: 'แก้ไขรายการ' },
+  deleteRecord: { en: 'Delete', th: 'ลบ' },
+  confirmDelete: { en: 'Confirm Delete', th: 'ยืนยันการลบ' },
+  deleteConfirmText: { en: 'This action cannot be undone.', th: 'การกระทำนี้ไม่สามารถยกเลิกได้' },
+  addField: { en: '+ Custom Field', th: '+ ฟิลด์กำหนดเอง' },
+  fieldName: { en: 'Field Name', th: 'ชื่อฟิลด์' },
+  fieldValue: { en: 'Value', th: 'ค่า' },
+  showHideCols: { en: 'Columns', th: 'คอลัมน์' },
+  phone: { en: 'Phone', th: 'โทรศัพท์' },
+  email: { en: 'Email', th: 'อีเมล' },
+  marketplace: { en: 'Channel', th: 'ช่องทาง' },
+  shippingAddr: { en: 'Shipping Address', th: 'ที่อยู่จัดส่ง' },
+  province: { en: 'Province', th: 'จังหวัด' },
+  zip: { en: 'ZIP', th: 'รหัสไปรษณีย์' },
+  tracking: { en: 'Tracking No.', th: 'เลขติดตาม' },
+  lineItems: { en: 'Items', th: 'รายการสินค้า' },
+  qty: { en: 'Qty', th: 'จำนวน' },
+  unitPrice: { en: 'Unit Price', th: 'ราคาต่อหน่วย' },
+  total: { en: 'Total', th: 'รวม' },
+  addItem: { en: '+ Add Item', th: '+ เพิ่มสินค้า' },
+  supplier: { en: 'Supplier', th: 'ผู้จัดจำหน่าย' },
+  deliveryDate: { en: 'Expected Delivery', th: 'วันส่งสินค้า' },
+  paymentTerms: { en: 'Payment Terms', th: 'เงื่อนไขการชำระ' },
+  dueDate: { en: 'Due Date', th: 'วันครบกำหนด' },
+  description: { en: 'Description', th: 'รายละเอียด' },
+  type: { en: 'Type', th: 'ประเภท' },
+  ar: { en: 'Receivable (AR)', th: 'ลูกหนี้ (AR)' },
+  ap: { en: 'Payable (AP)', th: 'เจ้าหนี้ (AP)' },
+  approved: { en: 'Approved', th: 'อนุมัติแล้ว' },
+  draft: { en: 'Draft', th: 'ฉบับร่าง' },
+  submitted: { en: 'Submitted', th: 'ส่งแล้ว' },
+  save: { en: 'Save', th: 'บันทึก' },
+  cancel: { en: 'Cancel', th: 'ยกเลิก' },
+  edit: { en: 'Edit', th: 'แก้ไข' },
+  delete: { en: 'Delete', th: 'ลบ' },
+  add: { en: 'Add', th: 'เพิ่ม' },
+  export: { en: 'Export', th: 'ส่งออก' },
+  filter: { en: 'Filter', th: 'กรอง' },
+  search: { en: 'Search', th: 'ค้นหา' },
+  noData: { en: 'No records yet', th: 'ยังไม่มีข้อมูล' },
+  // P&L
+  grossProfit: { en: 'Gross Profit', th: 'กำไรขั้นต้น' },
+  cogs: { en: 'COGS', th: 'ต้นทุนขาย' },
+  operatingExpenses: { en: 'Operating Expenses', th: 'ค่าใช้จ่ายดำเนินงาน' },
+  ebitda: { en: 'EBITDA', th: 'EBITDA' },
+  rent: { en: 'Rent', th: 'ค่าเช่า' },
+  marketing: { en: 'Marketing', th: 'การตลาด' },
+  labor: { en: 'Labor', th: 'แรงงาน' },
+  rawMaterial: { en: 'Raw Materials', th: 'วัตถุดิบ' },
+  utilities: { en: 'Utilities', th: 'สาธารณูปโภค' },
+  other: { en: 'Other', th: 'อื่นๆ' },
+  pnlTitle: { en: 'Profit & Loss — 12 Months', th: 'กำไร-ขาดทุน 12 เดือน' },
+  budget: { en: 'Budget', th: 'งบประมาณ' },
+  forecast: { en: 'Forecast', th: 'คาดการณ์' },
+  variance: { en: 'Variance', th: 'ผลต่าง' },
+  // PSI
+  psiTitle: { en: 'PSI Report — Weekly', th: 'รายงาน PSI รายสัปดาห์' },
+  beginning: { en: 'Beginning', th: 'ต้นงวด' },
+  ending: { en: 'Ending', th: 'ปลายงวด' },
+  salesQty: { en: 'Sales', th: 'ยอดขาย' },
+  purchaseQty: { en: 'Purchase', th: 'สั่งซื้อ' },
+  velocity: { en: 'Avg/Week', th: 'เฉลี่ย/สัปดาห์' },
+  recommend: { en: 'Recommend', th: 'แนะนำสั่งซื้อ' },
+  weeks: { en: 'wks coverage', th: 'สัปดาห์คงเหลือ' },
+  urgency: { en: 'Urgency', th: 'ความเร่งด่วน' },
+  week: { en: 'Week', th: 'สัปดาห์' },
+  // Budget/Forecast
+  budgetForecastTitle: { en: 'Budget & Forecast Planning', th: 'แผนงบประมาณ & คาดการณ์' },
+  inputBudget: { en: 'Input Budget', th: 'ใส่งบประมาณ' },
+  inputForecast: { en: 'Input Forecast', th: 'ใส่คาดการณ์' },
+  updateActual: { en: 'Update Actual', th: 'อัปเดตจริง' },
+  locked: { en: 'Locked', th: 'ล็อค' },
+  lock: { en: 'Lock & Approve', th: 'ล็อค & อนุมัติ' },
+  unlock: { en: 'Unlock', th: 'ปลดล็อค' },
+  addLine: { en: '+ Add Line', th: '+ เพิ่มบรรทัด' },
+  monthLabel: { en: 'Month', th: 'เดือน' },
+  salesTarget: { en: 'Sales Target', th: 'เป้าขาย' },
+  // Common months
+  jan: { en: 'Jan', th: 'ม.ค.' },
+  feb: { en: 'Feb', th: 'ก.พ.' },
+  mar: { en: 'Mar', th: 'มี.ค.' },
+  apr: { en: 'Apr', th: 'เม.ย.' },
+  may: { en: 'May', th: 'พ.ค.' },
+  jun: { en: 'Jun', th: 'มิ.ย.' },
+  jul: { en: 'Jul', th: 'ก.ค.' },
+  aug: { en: 'Aug', th: 'ส.ค.' },
+  sep: { en: 'Sep', th: 'ก.ย.' },
+  oct: { en: 'Oct', th: 'ต.ค.' },
+  nov: { en: 'Nov', th: 'พ.ย.' },
+  dec: { en: 'Dec', th: 'ธ.ค.' },
+  // Misc
+  cashFlowLabel: { en: 'Cash Flow', th: 'กระแสเงินสด' },
+  bankAccountLabel: { en: 'Bank Accounts', th: 'บัญชีธนาคาร' },
+  aiInsights: { en: 'AI Insights', th: 'ข้อมูลเชิงลึก AI' },
+  more: { en: 'More', th: 'เพิ่มเติม' },
+  home: { en: 'Home', th: 'หน้าหลัก' },
+  execute: { en: 'Record', th: 'บันทึก' },
+  reports: { en: 'Reports', th: 'รายงาน' },
+  plan: { en: 'Plan', th: 'แผน' },
 
-export const LOCALE_COOKIE = "ebos_lang";
-export const DEFAULT_LANG: Lang = "th";
-
-type Entry = Record<Lang, string>;
-
-export const CHROME: Record<string, Entry> = {
-  // Nav groups
-  overview: { en: "Overview", th: "ภาพรวม" },
-  execution: { en: "Execution", th: "บันทึกข้อมูล" },
-  reports: { en: "Reports", th: "รายงาน" },
-  planning: { en: "Planning", th: "การวางแผน" },
-  operations: { en: "Operations", th: "การดำเนินงาน" },
-  configuration: { en: "Configuration", th: "การกำหนดค่า" },
-
-  // Nav items
-  dashboard: { en: "Dashboard", th: "แดชบอร์ด" },
-  analysis: { en: "Analysis", th: "วิเคราะห์" },
-  aiAgents: { en: "AI Copilot", th: "ผู้ช่วย AI" },
-  salesEntry: { en: "Sales Entry", th: "บันทึกการขาย" },
-  poEntry: { en: "Purchase Order", th: "ใบสั่งซื้อ" },
-  arApEntry: { en: "AR / AP", th: "ลูกหนี้ / เจ้าหนี้" },
-  pnlReport: { en: "P&L Report", th: "งบกำไรขาดทุน" },
-  psiReport: { en: "PSI Report", th: "รายงาน PSI" },
-  budgetForecast: { en: "Budget & Forecast", th: "งบประมาณและพยากรณ์" },
-  sales: { en: "Sales", th: "ยอดขาย" },
-  finance: { en: "Finance", th: "การเงิน" },
-  inventory: { en: "Inventory", th: "สินค้าคงคลัง" },
-  products: { en: "Products", th: "สินค้า" },
-  suppliers: { en: "Suppliers", th: "ซัพพลายเออร์" },
-  costing: { en: "Cost Engine", th: "ต้นทุน" },
-  pricing: { en: "Pricing Engine", th: "ตั้งราคา" },
-  dataSetup: { en: "Data Setup", th: "ตั้งค่าข้อมูล" },
-  settings: { en: "Settings", th: "ตั้งค่า" },
-
-  // Bottom nav
-  home: { en: "Home", th: "หน้าแรก" },
-  execute: { en: "Execute", th: "บันทึก" },
-  plan: { en: "Plan", th: "วางแผน" },
-  more: { en: "More", th: "เพิ่มเติม" },
-
-  // Topbar
-  searchPlaceholder: { en: "Search…", th: "ค้นหา…" },
-  notifications: { en: "Notifications", th: "การแจ้งเตือน" },
-  toggleSidebar: { en: "Toggle sidebar", th: "ย่อ/ขยายเมนู" },
-  openMenu: { en: "Open menu", th: "เปิดเมนู" },
-  owner: { en: "Owner", th: "เจ้าของกิจการ" },
-};
+  // --- Keys the Next.js shell needs that the prototype did not define.
+  // --- Anything already declared above is intentionally NOT repeated:
+  // --- TypeScript rejects duplicate keys in an object literal (TS1117).
+  overview: { en: 'Overview', th: 'ภาพรวม' },
+  operations: { en: 'Operations', th: 'การดำเนินงาน' },
+  configuration: { en: 'Configuration', th: 'การกำหนดค่า' },
+  toggleSidebar: { en: 'Toggle sidebar', th: 'ย่อ/ขยายเมนู' },
+  openMenu: { en: 'Open menu', th: 'เปิดเมนู' },
+  owner: { en: 'Owner', th: 'เจ้าของกิจการ' },
+}
 
 export function tr(key: string, lang: Lang): string {
-  return CHROME[key]?.[lang] ?? key;
+  return t[key]?.[lang] ?? key
 }
+
+/**
+ * Cookie carrying the language choice. Read server-side in i18n-server.ts —
+ * this file must stay client-safe, since Client Components import `tr`.
+ */
+export const LOCALE_COOKIE = 'ebos_lang'
+export const DEFAULT_LANG: Lang = 'th'

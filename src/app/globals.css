@@ -84,11 +84,60 @@
    rather than a token override — noted here so it is a deliberate choice
    rather than an omission. */
 
+/*
+ * Variable names used by the components ported from
+ * Document/New Layout EBOS. They are kept under the prototype's own names
+ * rather than rewritten across ~2,500 lines of JSX, and are aliased to the
+ * 05_UI_GUIDELINE palette above so there is still exactly one place a
+ * colour is defined.
+ *
+ * The one deliberate divergence from the prototype: --primary resolves to
+ * 05_UI_GUIDELINE's blue (#2563EB) rather than the prototype's sky
+ * (#0284c7), which is Figma Make's default and not a brand decision.
+ */
+:root {
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-foreground);
+  --secondary: var(--color-slate-200);
+  --secondary-foreground: var(--color-slate-700);
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-success);
+  --accent-foreground: #ffffff;
+  --border: var(--color-border);
+  --ring: var(--color-accent);
+  --radius: 8px;
+  --sidebar-bg: var(--color-primary);
+  --sidebar-text: var(--color-slate-300);
+  --sidebar-active: var(--color-accent);
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+}
+
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* The ported components size their own scroll containers. */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate-300);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-slate-400);
 }
 
 h1, h2, h3, h4 {
