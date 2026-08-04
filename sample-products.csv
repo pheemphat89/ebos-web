@@ -1,0 +1,8 @@
+sku,barcode,name,category,division,unit,inventory_model,mfd,exp,selling_price
+COF-001,8850000000017,Arabica House Blend 250g,Coffee,Beverage,bag,FEFO,2026-07-01,2027-07-01,320
+COF-002,8850000000024,Chiang Rai Single Origin 250g,Coffee,Beverage,bag,FEFO,2026-07-15,2027-07-15,450
+COF-003,8850000000031,Cold Brew Concentrate 1L,Coffee,Beverage,bottle,FEFO,2026-07-20,2026-10-20,280
+TEA-001,8850000000048,Thai Milk Tea Blend 200g,Tea,Beverage,bag,FEFO,2026-06-01,2027-06-01,180
+EQP-001,8850000000055,Ceramic Pour-Over Dripper,Equipment,Hardware,pcs,FIFO,,,590
+EQP-002,8850000000062,Digital Coffee Scale,Equipment,Hardware,pcs,FIFO,,,1290
+PKG-001,8850000000079,Branded Paper Cup 12oz (50pk),Packaging,Supplies,pack,FIFO,,,150

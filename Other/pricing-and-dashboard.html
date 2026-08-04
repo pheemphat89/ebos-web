@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boardroom — Plans &amp; Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --canvas:#EAEDE9; --surface:#FFFFFF; --ink:#16211C; --muted:#5B6660;
+    --line:#D8DED8; --teal:#1F5C52; --teal-tint:#E4EFEC;
+    --ochre:#C98A2C; --ochre-tint:#F6E9D3; --danger:#B4472F;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---- demo device toggle (mockup aid only) ---- */
+  .demo-bar{
+    display:flex;justify-content:center;gap:8px;padding:14px 0;background:#DDE2DC;
+    position:sticky;top:0;z-index:50;
+  }
+  .demo-bar button{
+    font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;padding:7px 14px;
+    border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
+  }
+  .demo-bar button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .frame{max-width:1180px;margin:0 auto;transition:max-width .25s ease;}
+  .frame.mobile{max-width:390px;box-shadow:0 0 0 1px var(--line);border-radius:26px;overflow:hidden;}
+
+  .tabs{display:flex;justify-content:center;gap:6px;padding:22px 16px 0;}
+  .tabs button{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;padding:9px 16px;
+    border-radius:8px;border:none;background:transparent;color:var(--muted);cursor:pointer;
+  }
+  .tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+  section{display:none;padding:28px 20px 70px;}
+  section.on{display:block;}
+
+  /* ================= PRICING ================= */
+  .pricing-head{text-align:center;max-width:520px;margin:0 auto 30px;}
+  .eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:8px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:30px;margin:0 0 10px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0;}
+
+  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin:0 auto;}
+  .plan{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:24px 20px;position:relative;display:flex;flex-direction:column;
+  }
+  .plan.popular{border:2px solid var(--teal);}
+  .badge{
+    position:absolute;top:-11px;left:20px;background:var(--teal);color:#fff;
+    font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:4px 10px;border-radius:20px;
+  }
+  .plan-name{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin-bottom:2px;}
+  .plan-tier{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .price{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:500;margin-bottom:2px;}
+  .price span{font-family:'Inter',sans-serif;font-size:12.5px;color:var(--muted);font-weight:400;}
+  .price-note{font-size:11px;color:var(--muted);margin-bottom:18px;}
+
+  .cta{
+    display:block;text-align:center;padding:11px;border-radius:9px;font-weight:600;font-size:13.5px;
+    margin-bottom:22px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;
+  }
+  .plan:not(.popular) .cta{background:transparent;color:var(--ink);}
+
+  .feat-group{margin-bottom:14px;}
+  .feat-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:7px;}
+  .feat{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:4px 0;line-height:1.4;}
+  .feat svg{width:14px;height:14px;flex:none;margin-top:2px;stroke:var(--teal);}
+  .limits{
+    margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);
+  }
+  .limits b{color:var(--ink);font-family:'IBM Plex Mono',monospace;font-weight:500;}
+
+  /* ================= DASHBOARD ================= */
+  .dash-top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px;
+  }
+  .co-switch{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;}
+  .plan-chip{font-size:10px;font-weight:700;letter-spacing:.03em;background:var(--teal-tint);color:var(--teal);padding:2px 8px;border-radius:20px;}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;}
+
+  .greet{margin-bottom:22px;}
+  .greet h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:0 0 4px;}
+  .greet p{color:var(--muted);font-size:13px;margin:0;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px;}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .kpi .label{font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .kpi .val{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:500;}
+  .kpi .delta{font-size:11px;margin-top:4px;font-weight:600;}
+  .kpi .delta.up{color:var(--teal);}
+  .kpi .delta.down{color:var(--danger);}
+
+  .section-title{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0 0 12px;}
+
+  .agent-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px;}
+  .agent{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .agent .head{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .agent .ini{width:26px;height:26px;border-radius:7px;background:var(--teal-tint);color:var(--teal);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;}
+  .agent .role{font-size:12.5px;font-weight:600;}
+  .agent .note{font-size:11.5px;color:var(--muted);line-height:1.45;min-height:46px;}
+  .agent .ask{font-size:11.5px;font-weight:600;color:var(--teal);margin-top:8px;display:block;}
+
+  .module-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px;}
+  .mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;position:relative;}
+  .mod .m-ico{width:30px;height:30px;border-radius:8px;background:var(--teal-tint);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;}
+  .mod .m-ico svg{width:16px;height:16px;stroke:var(--teal);}
+  .mod .m-name{font-size:11.5px;font-weight:600;}
+  .mod.locked{opacity:.55;}
+  .mod.locked .m-ico{background:#EEEFEC;}
+  .mod.locked .m-ico svg{stroke:var(--muted);}
+  .lock-tag{
+    position:absolute;top:-8px;right:6px;background:var(--ochre);color:#fff;font-size:8.5px;font-weight:700;
+    padding:2px 6px;border-radius:20px;letter-spacing:.02em;
+  }
+
+  .bottom-nav{display:none;}
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:820px){
+    .plan-grid{grid-template-columns:1fr;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .agent-row{grid-template-columns:repeat(3,1fr);}
+    .module-grid{grid-template-columns:repeat(4,1fr);}
+  }
+  @media (max-width:520px), .frame.mobile{
+    h1{font-size:24px;}
+    .plan-grid{grid-template-columns:1fr;}
+    section{padding:20px 14px 90px;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+    .kpi .val{font-size:16px;}
+    .agent-row{grid-template-columns:repeat(2,1fr);}
+    .agent .note{min-height:0;}
+    .module-grid{grid-template-columns:repeat(3,1fr);}
+    .co-switch span.co-full{display:none;}
+    .greet h2{font-size:19px;}
+    .tabs{padding-top:16px;}
+  }
+  .frame.mobile .plan-grid{grid-template-columns:1fr;}
+  .frame.mobile .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .frame.mobile .kpi .val{font-size:16px;}
+  .frame.mobile .agent-row{grid-template-columns:repeat(2,1fr);}
+  .frame.mobile .module-grid{grid-template-columns:repeat(3,1fr);}
+  .frame.mobile .dash-top .co-switch span.co-full{display:none;}
+  .frame.mobile section{padding:20px 14px 90px;}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <button class="on" onclick="setDevice('desktop',this)">💻 Desktop</button>
+  <button onclick="setDevice('mobile',this)">📱 Mobile</button>
+</div>
+
+<div class="frame" id="frame">
+
+  <div class="tabs">
+    <button class="on" onclick="setTab('pricing',this)">Plans</button>
+    <button onclick="setTab('dashboard',this)">Dashboard (after login)</button>
+  </div>
+
+  <!-- ============ PRICING ============ -->
+  <section class="on" id="pricing">
+    <div class="pricing-head">
+      <div class="eyebrow">Plans</div>
+      <h1>One board of advisors, sized to your business</h1>
+      <p class="sub">Start with the essentials, upgrade as your brands, users and branches grow. Prices illustrative — swap in your real numbers.</p>
+    </div>
+
+    <div class="plan-grid">
+
+      <!-- ANT -->
+      <div class="plan">
+        <div class="plan-name">🐜 Ant</div>
+        <div class="plan-tier">Basic</div>
+        <div class="price">฿990<span>/mo</span></div>
+        <div class="price-note">Billed monthly</div>
+        <button class="cta">Start with Ant</button>
+
+        <div class="feat-group">
+          <div class="feat-label">Functions</div>
+          <div class="feat">✓ Sales</div>
+          <div class="feat">✓ Purchase</div>
+          <div class="feat">✓ Inventory</div>
+          <div class="feat">✓ Forecast</div>
+          <div class="feat">✓ Digital marketing</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">AI advisors</div>
+          <div class="feat">✓ CFO — P&amp;L &amp; balance sheet</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">Data input</div>
+          <div class="feat">✓ Manual entry</div>
+          <div class="feat">✓ Excel / CSV</div>
+          <div class="feat">✓ Google Sheets</div>
+        </div>
+
+        <div class="limits">
+          <span>Brand<br><b>1</b></span>
+          <span>Users<br><b>2</b></span>
+          <span>Branches<br><b>5</b></span>
+        </div>
+      </div>
+
+      <!-- BEE -->
+      <div class="plan popular">
+        <div class="badge">Most popular</div>
+        <div class="plan-name">🐝 Bee</div>
+        <div class="plan-tier">Advance</div>
+        <div class="price">฿2,990<span>/mo</span></div>
+        <div class="price-note">Billed monthly</div>
+        <button class="cta">Start with Bee</button>
+
+        <div class="feat-group">
+          <div class="feat-label">Everything in Ant, plus</div>
+          <div class="feat">✓ CRM</div>
+          <div class="feat">✓ Customer service chat agent</div>
+          <div class="feat">✓ Operations efficiency</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">AI advisors</div>
+          <div class="feat">✓ CFO, CEO, CMO, CDO, COO</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">Data input</div>
+          <div class="feat">✓ Manual, Excel/CSV, Sheets</div>
+          <div class="feat">✓ PDF import</div>
+          <div class="feat">✓ POS via API &amp; EDI</div>
+        </div>
+
+        <div class="limits">
+          <span>Brands<br><b>2</b></span>
+          <span>Users<br><b>5</b></span>
+          <span>Branches<br><b>10</b></span>
+        </div>
+      </div>
+
+      <!-- BEVER -->
+      <div class="plan">
+        <div class="plan-name">🦫 Bever</div>
+        <div class="plan-tier">Enterprise</div>
+        <div class="price">Custom</div>
+        <div class="price-note">Talk to sales</div>
+        <button class="cta">Contact sales</button>
+
+        <div class="feat-group">
+          <div class="feat-label">Everything in Bee, plus</div>
+          <div class="feat">✓ HR function</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">AI advisors</div>
+          <div class="feat">✓ Full board — all agents, incl. CHRO &amp; CTO</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-label">Data input</div>
+          <div class="feat">✓ All Bee methods</div>
+          <div class="feat">✓ Priority integration support</div>
+        </div>
+
+        <div class="limits">
+          <span>Brands<br><b>5</b></span>
+          <span>Users<br><b>10</b></span>
+          <span>Branches<br><b>30</b></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD (post-login, shown as Bee plan) ============ -->
+  <section id="dashboard">
+    <div class="dash-top">
+      <div class="co-switch">
+        <span class="co-full">Siam Roastery Co.</span>
+        <span class="plan-chip">🐝 BEE</span>
+      </div>
+      <div class="avatar">N</div>
+    </div>
+
+    <div class="greet">
+      <h2>Good morning, Nattapong</h2>
+      <p>Here's where the business stands today, and what your board flagged overnight.</p>
+    </div>
+
+    <div class="section-title">This month</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Revenue</div><div class="val">฿1.84M</div><div class="delta up">▲ 6.2% MoM</div></div>
+      <div class="kpi"><div class="label">Gross margin</div><div class="val">41.3%</div><div class="delta down">▼ 1.1 pt</div></div>
+      <div class="kpi"><div class="label">Cash on hand</div><div class="val">฿612K</div><div class="delta up">▲ 12 days runway</div></div>
+      <div class="kpi"><div class="label">ROAS</div><div class="val">3.4x</div><div class="delta down">▼ 0.3x</div></div>
+    </div>
+
+    <div class="section-title">Your board says</div>
+    <div class="agent-row">
+      <div class="agent">
+        <div class="head"><div class="ini">CFO</div><div class="role">Finance</div></div>
+        <div class="note">Margin dipped on Chiang Rai lot cost. Runway still healthy.</div>
+        <span class="ask">View P&amp;L →</span>
+      </div>
+      <div class="agent">
+        <div class="head"><div class="ini">CEO</div><div class="role">Strategy</div></div>
+        <div class="note">Branch 3 outgrowing forecast — worth restocking early.</div>
+        <span class="ask">See detail →</span>
+      </div>
+      <div class="agent">
+        <div class="head"><div class="ini">CMO</div><div class="role">Marketing</div></div>
+        <div class="note">ROAS softened on Meta. Google campaigns still strong.</div>
+        <span class="ask">Review ads →</span>
+      </div>
+      <div class="agent">
+        <div class="head"><div class="ini">CDO</div><div class="role">Data</div></div>
+        <div class="note">POS sync clean. 2 CSV rows need column mapping.</div>
+        <span class="ask">Fix mapping →</span>
+      </div>
+      <div class="agent">
+        <div class="head"><div class="ini">COO</div><div class="role">Operations</div></div>
+        <div class="note">Fulfilment time up 4hrs at Branch 2 this week.</div>
+        <span class="ask">Investigate →</span>
+      </div>
+    </div>
+
+    <div class="section-title">Your modules</div>
+    <div class="module-grid">
+      <div class="mod"><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div class="m-name">Sales</div></div>
+      <div class="mod"><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><div class="m-name">Inventory</div></div>
+      <div class="mod"><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="m-name">CRM</div></div>
+      <div class="mod"><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="m-name">CS Chat</div></div>
+      <div class="mod"><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div><div class="m-name">Marketing</div></div>
+      <div class="mod locked"><span class="lock-tag">BEVER</span><div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="m-name">HR</div></div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  function setTab(name, el){
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+    document.getElementById(name).classList.add('on');
+  }
+  function setDevice(mode, el){
+    document.querySelectorAll('.demo-bar button').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('frame').classList.toggle('mobile', mode==='mobile');
+  }
+</script>
+
+</body>
+</html>

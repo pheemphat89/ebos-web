@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Design decision: the marketing site (built separately) uses HIVE's full
+ * dark/gold brand expression. The *product* — this file — deliberately does
+ * not. Stripe, Linear, Vercel and Notion all converge on the same pattern
+ * for actual working software: a light, low-chroma canvas, a dark sidebar
+ * for wayfinding, and brand color reserved for primary actions and active
+ * states only. Full-page dark-mode-as-default reads as "dashboard cosplay"
+ * rather than a tool people work in for eight hours. We keep dark mode
+ * available (see .dark below) as a user preference, not the identity.
+ */
+
+@theme {
+  /* ---- Brand ---- */
+  --color-brand: #C8A96A;
+  --color-brand-foreground: #111111;
+  --color-brand-subtle: #F6EFDF;
+
+  /* ---- Neutral scale (canvas, text, borders) ---- */
+  --color-canvas: #FFFFFF;
+  --color-canvas-subtle: #FAFAFA;
+  --color-surface: #FFFFFF;
+  --color-border: #E5E5E5;
+  --color-ink: #111111;
+  --color-ink-muted: #6B6B6B;
+
+  /* ---- Sidebar (dark, Vercel/Linear pattern) ---- */
+  --color-sidebar: #111111;
+  --color-sidebar-foreground: #D4D4D4;
+  --color-sidebar-active: #1C1C1C;
+  --color-sidebar-accent: #C8A96A;
+
+  /* ---- Status ---- */
+  --color-success: #1F8A5C;
+  --color-success-subtle: #E8F5EE;
+  --color-danger: #C23B34;
+  --color-danger-subtle: #FBEAE9;
+  --color-warning: #B4791F;
+  --color-warning-subtle: #FBF1E1;
+
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* ---- Typography ---- */
+  /* Inter/Plus Jakarta Sans/IBM Plex Mono are Latin-only — Noto Sans Thai
+     is appended so the browser automatically uses it for any Thai glyph
+     the primary font can't render, without needing a separate Thai-only
+     text style anywhere in the app. */
+  --font-sans: var(--font-inter), var(--font-noto-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-sans);
+  --font-mono: var(--font-plex-mono), var(--font-noto-thai), ui-monospace, monospace;
+}
+
+.dark {
+  --color-canvas: #0B0B0B;
+  --color-canvas-subtle: #111111;
+  --color-surface: #161616;
+  --color-border: #2A2A2A;
+  --color-ink: #F2F2F2;
+  --color-ink-muted: #9A9A9A;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

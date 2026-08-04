@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boardroom — Sign up</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --canvas:#EAEDE9; --surface:#FFFFFF; --ink:#16211C; --muted:#5B6660;
+    --line:#D8DED8; --teal:#1F5C52; --teal-tint:#E4EFEC;
+    --ochre:#C98A2C; --ochre-tint:#F6E9D3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  .demo-bar{display:flex;justify-content:center;gap:8px;padding:14px 0;background:#DDE2DC;position:sticky;top:0;z-index:99;}
+  .demo-bar button{font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;}
+  .demo-bar button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .frame{max-width:640px;margin:0 auto;transition:max-width .25s ease;}
+  .frame.mobile{max-width:390px;box-shadow:0 0 0 1px var(--line);}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 0;}
+  .frame.mobile .topbar{padding:18px 16px 0;}
+  .brand{display:flex;align-items:center;gap:9px;}
+  .brand-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--teal),#3C8C7C);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;color:#fff;font-size:14px;}
+  .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:16px;}
+  .save-note{font-size:12px;color:var(--muted);}
+
+  /* progress */
+  .progress{display:flex;gap:6px;padding:20px 28px 0;}
+  .frame.mobile .progress{padding:16px 16px 0;}
+  .progress i{flex:1;height:3px;border-radius:3px;background:var(--line);}
+  .progress i.done, .progress i.on{background:var(--teal);}
+
+  .stage{padding:26px 28px 60px;}
+  .frame.mobile .stage{padding:22px 16px 60px;}
+  .step-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:8px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0 0 8px;letter-spacing:-.01em;}
+  .frame.mobile h1{font-size:21px;}
+  .stage-sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 26px;}
+
+  /* --- step 1: plan cards --- */
+  .plan-pick{display:flex;flex-direction:column;gap:12px;margin-bottom:26px;}
+  .plan-opt{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:12px;
+    padding:16px 18px;cursor:pointer;
+  }
+  .plan-opt.sel{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal);}
+  .plan-opt .left{display:flex;align-items:center;gap:12px;}
+  .plan-opt .emoji{font-size:22px;}
+  .plan-opt .name{font-weight:600;font-size:14.5px;}
+  .plan-opt .desc{font-size:12px;color:var(--muted);}
+  .plan-opt .price{font-family:'IBM Plex Mono',monospace;font-size:14px;text-align:right;}
+  .plan-opt .price span{display:block;font-family:'Inter',sans-serif;font-size:10.5px;color:var(--muted);}
+  .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;margin-right:12px;position:relative;}
+  .plan-opt.sel .radio{border-color:var(--teal);}
+  .plan-opt.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--teal);}
+
+  /* --- step 2: account form --- */
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;}
+  .field input, .field select{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;
+    font-family:'Inter',sans-serif;font-size:13.5px;background:#fff;color:var(--ink);
+  }
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .frame.mobile .field-row{grid-template-columns:1fr;}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px;}
+
+  /* --- step 3: company setup --- */
+  .limit-note{
+    background:var(--teal-tint);border-radius:10px;padding:12px 14px;
+    font-size:12.5px;color:var(--teal);margin-bottom:20px;line-height:1.5;
+  }
+
+  /* --- step 4: confirmation --- */
+  .confirm{text-align:center;padding:20px 0 8px;}
+  .confirm .check{
+    width:56px;height:56px;border-radius:50%;background:var(--teal-tint);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 20px;
+  }
+  .confirm .check svg{width:26px;height:26px;stroke:var(--teal);}
+  .confirm h1{font-size:24px;}
+  .next-list{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:24px 0;}
+  .next-item{display:flex;gap:10px;padding:14px 0;font-size:13px;}
+  .next-item:not(:last-child){border-bottom:1px solid var(--line);}
+  .next-item .n{font-family:'IBM Plex Mono',monospace;color:var(--ochre);font-weight:600;font-size:12px;flex:none;width:18px;}
+
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;background:var(--ink);color:#fff;border:none;padding:14px;
+    border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .btn-back{
+    display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--muted);font-weight:500;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <button class="on" onclick="setDevice('desktop',this)">💻 Desktop</button>
+  <button onclick="setDevice('mobile',this)">📱 Mobile</button>
+</div>
+
+<div class="frame" id="frame">
+
+  <div class="topbar">
+    <div class="brand"><div class="brand-mark">B</div><div class="brand-name">Boardroom</div></div>
+    <div class="save-note">Step <span id="stepnum">1</span> of 4</div>
+  </div>
+
+  <div class="progress">
+    <i class="on" data-i="1"></i><i data-i="2"></i><i data-i="3"></i><i data-i="4"></i>
+  </div>
+
+  <!-- ===== STEP 1: PLAN ===== -->
+  <div class="stage" data-step="1">
+    <div class="step-tag">Choose your plan</div>
+    <h1>Start with the board your business needs today</h1>
+    <p class="stage-sub">You can upgrade any time as your brands, users or branches grow — nothing is lost when you do.</p>
+
+    <div class="plan-pick">
+      <div class="plan-opt sel" onclick="pickPlan(this)">
+        <div class="left"><div class="radio"></div><span class="emoji">🐜</span>
+          <div><div class="name">Ant — Basic</div><div class="desc">1 advisor · 1 brand · 2 users · 5 branches</div></div>
+        </div>
+        <div class="price">฿990<span>/mo</span></div>
+      </div>
+      <div class="plan-opt" onclick="pickPlan(this)">
+        <div class="left"><div class="radio"></div><span class="emoji">🐝</span>
+          <div><div class="name">Bee — Advance</div><div class="desc">5 advisors · 2 brands · 5 users · 10 branches</div></div>
+        </div>
+        <div class="price">฿2,990<span>/mo</span></div>
+      </div>
+      <div class="plan-opt" onclick="pickPlan(this)">
+        <div class="left"><div class="radio"></div><span class="emoji">🦫</span>
+          <div><div class="name">Bever — Enterprise</div><div class="desc">Full board · 5 brands · 10 users · 30 branches</div></div>
+        </div>
+        <div class="price">Custom</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="goTo(2)">Continue →</button>
+  </div>
+
+  <!-- ===== STEP 2: ACCOUNT ===== -->
+  <div class="stage" data-step="2" style="display:none;">
+    <div class="step-tag">Create your account</div>
+    <h1>Who's setting this up?</h1>
+    <p class="stage-sub">This person becomes the account owner and first user on your plan.</p>
+
+    <div class="field-row">
+      <div class="field"><label>Full name</label><input placeholder="Nattapong Suksawat"></div>
+      <div class="field"><label>Phone</label><input placeholder="08X-XXX-XXXX"></div>
+    </div>
+    <div class="field"><label>Work email</label><input placeholder="you@yourcompany.com"></div>
+    <div class="field"><label>Password</label><input type="password" placeholder="At least 8 characters"></div>
+
+    <button class="btn-primary" onclick="goTo(3)">Continue →</button>
+    <span class="btn-back" onclick="goTo(1)">← Back</span>
+  </div>
+
+  <!-- ===== STEP 3: COMPANY ===== -->
+  <div class="stage" data-step="3" style="display:none;">
+    <div class="step-tag">Set up your company</div>
+    <h1>Tell us about the business</h1>
+    <p class="stage-sub">You can add more brands and branches later, up to your plan's limit.</p>
+
+    <div class="field"><label>Company name</label><input placeholder="Siam Roastery Co."></div>
+    <div class="field-row">
+      <div class="field"><label>Industry</label>
+        <select><option>Food &amp; beverage</option><option>Retail</option><option>E-commerce</option><option>Services</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>Number of branches today</label><input placeholder="e.g. 3"></div>
+    </div>
+
+    <div class="limit-note">Your Ant plan includes 1 brand, 2 users and 5 branches. You can invite your first teammate and add branches right after this.</div>
+
+    <button class="btn-primary" onclick="goTo(4)">Create my account →</button>
+    <span class="btn-back" onclick="goTo(2)">← Back</span>
+  </div>
+
+  <!-- ===== STEP 4: CONFIRMATION ===== -->
+  <div class="stage" data-step="4" style="display:none;">
+    <div class="confirm">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <div class="step-tag" style="justify-content:center;">You're in</div>
+      <h1>Welcome to Boardroom, Nattapong</h1>
+      <p class="stage-sub" style="margin:0 auto;">Siam Roastery Co. is set up on the Ant plan. One thing left before your CFO can say anything useful.</p>
+    </div>
+
+    <div class="next-list">
+      <div class="next-item"><span class="n">01</span>Connect your first data source — manual entry, CSV or Google Sheets</div>
+      <div class="next-item"><span class="n">02</span>Your CFO reads it and prepares your first P&amp;L summary</div>
+      <div class="next-item"><span class="n">03</span>Land on your dashboard with real numbers, not a demo</div>
+    </div>
+
+    <button class="btn-primary">Connect your data →</button>
+  </div>
+
+</div>
+
+<script>
+  function goTo(step){
+    document.querySelectorAll('.stage').forEach(s=>s.style.display='none');
+    document.querySelector('.stage[data-step="'+step+'"]').style.display='block';
+    document.getElementById('stepnum').textContent = step;
+    document.querySelectorAll('.progress i').forEach(i=>{
+      const n = parseInt(i.dataset.i);
+      i.classList.toggle('done', n < step);
+      i.classList.toggle('on', n <= step);
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function pickPlan(el){
+    document.querySelectorAll('.plan-opt').forEach(p=>p.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  function setDevice(mode, el){
+    document.querySelectorAll('.demo-bar button').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('frame').classList.toggle('mobile', mode==='mobile');
+  }
+</script>
+
+</body>
+</html>

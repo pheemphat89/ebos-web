@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boardroom — An AI board of advisors for your business</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --canvas:#EAEDE9; --surface:#FFFFFF; --ink:#16211C; --muted:#5B6660;
+    --line:#D8DED8; --teal:#1F5C52; --teal-tint:#E4EFEC;
+    --ochre:#C98A2C; --ochre-tint:#F6E9D3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;}
+
+  .demo-bar{display:flex;justify-content:center;gap:8px;padding:14px 0;background:#DDE2DC;position:sticky;top:0;z-index:99;}
+  .demo-bar button{font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;}
+  .demo-bar button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .frame{max-width:1180px;margin:0 auto;transition:max-width .25s ease;}
+  .frame.mobile{max-width:390px;box-shadow:0 0 0 1px var(--line);}
+
+  .wrap{padding:0 32px;}
+  .frame.mobile .wrap{padding:0 18px;}
+
+  /* ---------- NAV ---------- */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;}
+  .brand{display:flex;align-items:center;gap:9px;}
+  .brand-mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--teal),#3C8C7C);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;color:#fff;font-size:15px;}
+  .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:17px;}
+  .nav-links{display:flex;align-items:center;gap:28px;font-size:13.5px;font-weight:500;color:var(--muted);}
+  .nav-cta{display:flex;align-items:center;gap:14px;}
+  .btn{display:inline-block;padding:10px 18px;border-radius:8px;font-weight:600;font-size:13.5px;}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .btn-ghost{color:var(--ink);}
+  .frame.mobile .nav-links{display:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:54px 0 60px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;}
+  .frame.mobile .hero{grid-template-columns:1fr;padding:30px 0 40px;}
+  .eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ochre);}
+  h1.hero-title{font-family:'Fraunces',serif;font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.015em;margin:0 0 18px;}
+  .frame.mobile h1.hero-title{font-size:30px;}
+  .hero-sub{font-size:16px;color:var(--muted);line-height:1.6;max-width:460px;margin:0 0 28px;}
+  .hero-actions{display:flex;align-items:center;gap:16px;margin-bottom:26px;}
+  .btn-primary{background:var(--ink);color:#fff;padding:13px 22px;border-radius:9px;font-weight:600;font-size:14px;}
+  .link-arrow{font-size:13.5px;font-weight:600;color:var(--ink);}
+  .trust-note{font-size:12px;color:var(--muted);}
+
+  .hero-visual{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;}
+  .hv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .hv-tag{font-size:10px;font-weight:700;letter-spacing:.03em;background:var(--teal-tint);color:var(--teal);padding:3px 8px;border-radius:20px;}
+  .hv-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+  .hv-kpi{background:#F7F8F6;border-radius:9px;padding:10px 12px;}
+  .hv-kpi .l{font-size:10px;color:var(--muted);}
+  .hv-kpi .v{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;}
+  .hv-note{background:var(--ochre-tint);border-radius:9px;padding:10px 12px;font-size:11.5px;color:#8A5F1E;line-height:1.45;}
+  .hv-note b{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{padding:56px 0;border-top:1px solid var(--line);}
+  .frame.mobile section{padding:38px 0;}
+  .section-head{max-width:560px;margin-bottom:34px;}
+  h2.section-title{font-family:'Fraunces',serif;font-weight:600;font-size:28px;margin:0 0 10px;letter-spacing:-.01em;}
+  .frame.mobile h2.section-title{font-size:22px;}
+  .section-sub{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .frame.mobile .steps{grid-template-columns:1fr;}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;}
+  .step .num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ochre);margin-bottom:12px;}
+  .step h3{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;margin:0 0 8px;}
+  .step p{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 12px;}
+  .step .tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{font-size:10.5px;font-weight:600;background:var(--teal-tint);color:var(--teal);padding:3px 8px;border-radius:6px;}
+
+  /* ---------- BOARD ---------- */
+  .board-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .frame.mobile .board-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .advisor{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .advisor .ini{width:32px;height:32px;border-radius:8px;background:var(--teal-tint);color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .advisor .role{font-weight:600;font-size:13.5px;margin-bottom:4px;}
+  .advisor .desc{font-size:11.5px;color:var(--muted);line-height:1.45;}
+
+  /* ---------- MODULES ---------- */
+  .module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .frame.mobile .module-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .m-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .m-card .ico{width:30px;height:30px;border-radius:8px;background:var(--ochre-tint);display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .m-card .ico svg{width:16px;height:16px;stroke:var(--ochre);}
+  .m-card .name{font-weight:600;font-size:13px;}
+
+  /* ---------- PRICING TEASER ---------- */
+  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .frame.mobile .plan-grid{grid-template-columns:1fr;}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative;}
+  .plan.popular{border:2px solid var(--teal);}
+  .p-badge{position:absolute;top:-10px;left:18px;background:var(--teal);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+  .p-name{font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin-bottom:2px;}
+  .p-tier{font-size:11.5px;color:var(--muted);margin-bottom:14px;}
+  .p-price{font-family:'IBM Plex Mono',monospace;font-size:22px;margin-bottom:14px;}
+  .p-price span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--muted);}
+  .p-feat{font-size:12.5px;color:var(--muted);line-height:1.7;}
+  .p-cta{display:block;text-align:center;margin-top:16px;padding:10px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid var(--ink);}
+  .plan.popular .p-cta{background:var(--ink);color:#fff;}
+  .pricing-foot{text-align:center;margin-top:24px;font-size:13px;color:var(--muted);}
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta{text-align:center;padding:64px 0;border-top:1px solid var(--line);}
+  .final-cta h2{font-family:'Fraunces',serif;font-weight:600;font-size:30px;max-width:480px;margin:0 auto 14px;letter-spacing:-.01em;}
+  .frame.mobile .final-cta h2{font-size:22px;}
+  .final-cta p{color:var(--muted);font-size:14px;margin:0 0 24px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:30px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
+  .frame.mobile footer{flex-direction:column;gap:10px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <button class="on" onclick="setDevice('desktop',this)">💻 Desktop</button>
+  <button onclick="setDevice('mobile',this)">📱 Mobile</button>
+</div>
+
+<div class="frame" id="frame">
+<div class="wrap">
+
+  <!-- NAV -->
+  <nav>
+    <div class="brand"><div class="brand-mark">B</div><div class="brand-name">Boardroom</div></div>
+    <div class="nav-links">
+      <a href="#board">The board</a>
+      <a href="#modules">What it does</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost">Log in</a>
+      <a href="#" class="btn btn-dark">Start free</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="eyebrow"><span class="dot"></span>Built for SMEs, not enterprises</div>
+      <h1 class="hero-title">Every big company has a CFO. Now yours does too.</h1>
+      <p class="hero-sub">Connect your sales, costs and operations data — however you already track it — and get a full board of AI advisors reading it every day, flagging what needs your attention before it becomes a problem.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary">Start free with Ant →</a>
+        <a href="#pricing" class="link-arrow">See plans</a>
+      </div>
+      <div class="trust-note">No credit card required · Set up in under 10 minutes</div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hv-head">
+        <span class="mono" style="font-size:12px;font-weight:600;">Siam Roastery Co.</span>
+        <span class="hv-tag">🐝 BEE PLAN</span>
+      </div>
+      <div class="hv-kpis">
+        <div class="hv-kpi"><div class="l">Revenue</div><div class="v">฿1.84M</div></div>
+        <div class="hv-kpi"><div class="l">Gross margin</div><div class="v">41.3%</div></div>
+        <div class="hv-kpi"><div class="l">Cash on hand</div><div class="v">฿612K</div></div>
+        <div class="hv-kpi"><div class="l">ROAS</div><div class="v">3.4x</div></div>
+      </div>
+      <div class="hv-note"><b>CFO:</b> Margin dipped on Chiang Rai lot cost. Runway still healthy — no action needed yet.</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-head">
+      <h2 class="section-title">Three steps, no IT department required</h2>
+      <p class="section-sub">Bring your data in however it already lives. Everything else happens on its own.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Connect your data</h3>
+        <p>Type it in, upload a spreadsheet, or link what you already use.</p>
+        <div class="tags"><span class="tag">Manual</span><span class="tag">Excel/CSV</span><span class="tag">Google Sheets</span><span class="tag">POS</span></div>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Your board reads it</h3>
+        <p>Every advisor checks your numbers daily, from their own lens — margin, marketing, operations, people.</p>
+        <div class="tags"><span class="tag">CFO</span><span class="tag">CMO</span><span class="tag">COO</span><span class="tag">+ more</span></div>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>You get a recommendation</h3>
+        <p>Not a dashboard to interpret — a plain answer, grounded in your actual numbers, with the data behind it one click away.</p>
+        <div class="tags"><span class="tag">Grounded in your data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="board">
+    <div class="section-head">
+      <h2 class="section-title">Meet your board</h2>
+      <p class="section-sub">Each advisor has one job and does it well. Which ones you get depends on your plan.</p>
+    </div>
+    <div class="board-grid">
+      <div class="advisor"><div class="ini">CFO</div><div class="role">Finance</div><div class="desc">P&amp;L, balance sheet, margin and cash runway.</div></div>
+      <div class="advisor"><div class="ini">CEO</div><div class="role">Strategy</div><div class="desc">Where growth is coming from, and where it's stalling.</div></div>
+      <div class="advisor"><div class="ini">CMO</div><div class="role">Marketing</div><div class="desc">Ad performance, ROAS, and where budget is wasted.</div></div>
+      <div class="advisor"><div class="ini">COO</div><div class="role">Operations</div><div class="desc">Supply chain, fulfilment, warehouse efficiency.</div></div>
+      <div class="advisor"><div class="ini">CDO</div><div class="role">Data</div><div class="desc">Keeps every source clean, mapped and in sync.</div></div>
+      <div class="advisor"><div class="ini">CHRO</div><div class="role">People</div><div class="desc">Headcount cost, performance, hiring timing.</div></div>
+      <div class="advisor"><div class="ini">CTO</div><div class="role">Tech &amp; security</div><div class="desc">System health and data security posture.</div></div>
+      <div class="advisor" style="display:flex;align-items:center;justify-content:center;background:var(--teal-tint);border:none;">
+        <span style="font-size:12.5px;font-weight:600;color:var(--teal);text-align:center;">See which advisors<br>come with each plan →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULES -->
+  <section id="modules">
+    <div class="section-head">
+      <h2 class="section-title">Everything about your business, in one place</h2>
+      <p class="section-sub">Sales through HR — one ledger, so nothing your advisors say is guessing.</p>
+    </div>
+    <div class="module-grid">
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div class="name">Sales &amp; forecast</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><div class="name">Inventory &amp; warehouse</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="name">CRM &amp; customer service</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div><div class="name">Marketing &amp; ads</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div><div class="name">Operations efficiency</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="name">HR &amp; people</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div><div class="name">Tech &amp; security</div></div>
+      <div class="m-card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg></div><div class="name">Finance &amp; balance sheet</div></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="section-head">
+      <h2 class="section-title">Sized to your business today</h2>
+      <p class="section-sub">Start small, upgrade as your brands, users and branches grow.</p>
+    </div>
+    <div class="plan-grid">
+      <div class="plan">
+        <div class="p-name">🐜 Ant</div>
+        <div class="p-tier">Basic</div>
+        <div class="p-price">฿990<span>/mo</span></div>
+        <div class="p-feat">
+          Sales, purchase, inventory, forecast, marketing<br>
+          1 advisor — CFO<br>
+          1 brand · 2 users · 5 branches
+        </div>
+        <a href="#" class="p-cta">Start with Ant</a>
+      </div>
+      <div class="plan popular">
+        <div class="p-badge">Most popular</div>
+        <div class="p-name">🐝 Bee</div>
+        <div class="p-tier">Advance</div>
+        <div class="p-price">฿2,990<span>/mo</span></div>
+        <div class="p-feat">
+          + CRM, CS chat, operations<br>
+          5 advisors — CFO, CEO, CMO, CDO, COO<br>
+          2 brands · 5 users · 10 branches
+        </div>
+        <a href="#" class="p-cta">Start with Bee</a>
+      </div>
+      <div class="plan">
+        <div class="p-name">🦫 Bever</div>
+        <div class="p-tier">Enterprise</div>
+        <div class="p-price">Custom</div>
+        <div class="p-feat">
+          + HR<br>
+          Full board — every advisor<br>
+          5 brands · 10 users · 30 branches
+        </div>
+        <a href="#" class="p-cta">Contact sales</a>
+      </div>
+    </div>
+    <div class="pricing-foot">Prices illustrative. All plans include manual, Excel/CSV and Google Sheets import.</div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="final-cta">
+    <h2 class="display">Get a board of advisors your business can actually afford.</h2>
+    <p>Free to start on Ant. No credit card required.</p>
+    <a href="#" class="btn-primary">Start free →</a>
+  </div>
+
+  <footer>
+    <div class="brand"><div class="brand-mark" style="width:22px;height:22px;font-size:12px;">B</div><span style="font-weight:600;">Boardroom</span></div>
+    <div>© 2026 Boardroom. Made for SMEs.</div>
+  </footer>
+
+</div>
+</div>
+
+<script>
+  function setDevice(mode, el){
+    document.querySelectorAll('.demo-bar button').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('frame').classList.toggle('mobile', mode==='mobile');
+  }
+</script>
+
+</body>
+</html>
