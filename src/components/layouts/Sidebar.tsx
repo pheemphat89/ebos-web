@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { NAV_ITEMS, NAV_GROUP_ORDER, APP_NAME } from "@/config/navigation";
+import { canAccessGroup, ROLE_LABELS, type Role } from "@/config/roles";
 import { tr, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +17,14 @@ import { cn } from "@/lib/utils";
 export function Sidebar({
   activeHref,
   lang,
+  role,
   collapsed,
   mobileOpen,
   onClose,
 }: {
   activeHref: string;
   lang: Lang;
+  role: Role;
   collapsed: boolean;
   mobileOpen: boolean;
   onClose: () => void;
@@ -57,6 +60,11 @@ export function Sidebar({
 
         <nav className="flex-1 overflow-y-auto py-3">
           {NAV_GROUP_ORDER.map((group) => {
+            // A group the role cannot access is omitted entirely rather
+            // than shown disabled: a locked door still tells you what is
+            // behind it, and these divisions are organisational, not a
+            // paywall to upsell.
+            if (!canAccessGroup(role, group)) return null;
             const items = NAV_ITEMS.filter((n) => n.group === group);
             if (items.length === 0) return null;
             return (
@@ -108,7 +116,9 @@ export function Sidebar({
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-medium text-white">EBOS</span>
-                <span className="block truncate text-[11px] text-white/50">{tr("owner", lang)}</span>
+                <span className="block truncate text-[11px] text-white/50">
+                  {ROLE_LABELS[role][lang]}
+                </span>
               </span>
             )}
           </Link>

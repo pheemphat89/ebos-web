@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar";
 import { TopNavbar } from "./TopNavbar";
 import { BottomNav } from "./BottomNav";
 import type { Lang } from "@/lib/i18n";
+import type { Role } from "@/config/roles";
 
 /**
  * The application frame, ported from Document/New Layout EBOS.
@@ -22,12 +23,14 @@ export function AppShell({
   title,
   subtitle,
   lang,
+  role,
   actions,
   children,
 }: {
   title: string;
   subtitle?: string;
   lang: Lang;
+  role: Role;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -40,6 +43,7 @@ export function AppShell({
       <Sidebar
         activeHref={pathname}
         lang={lang}
+        role={role}
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
@@ -63,7 +67,7 @@ export function AppShell({
         </main>
       </div>
 
-      <BottomNav activeHref={pathname} lang={lang} />
+      <BottomNav activeHref={pathname} lang={lang} role={role} />
     </div>
   );
 }

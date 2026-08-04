@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Home, PencilLine, BarChart3, CalendarRange, MoreHorizontal } from "lucide-react";
 import { NAV_ITEMS } from "@/config/navigation";
+import { canAccessGroup, type Role } from "@/config/roles";
 import { tr, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +22,24 @@ const PRIMARY_TABS = [
   { href: "/planning/budget", labelKey: "plan", icon: CalendarRange },
 ] as const;
 
-export function BottomNav({ activeHref, lang }: { activeHref: string; lang: Lang }) {
+export function BottomNav({
+  activeHref,
+  lang,
+  role,
+}: {
+  activeHref: string;
+  lang: Lang;
+  role: Role;
+}) {
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const primaryHrefs: string[] = PRIMARY_TABS.map((t) => t.href);
-  const moreItems = NAV_ITEMS.filter((i) => !primaryHrefs.includes(i.href));
+  const visible = NAV_ITEMS.filter((i) => canAccessGroup(role, i.group));
+  const visibleHrefs: string[] = visible.map((i) => i.href);
+  // A primary tab whose group this role cannot access is dropped, so the
+  // bar never offers a destination that would 404 on arrival.
+  const tabs = PRIMARY_TABS.filter((t) => visibleHrefs.includes(t.href));
+  const primaryHrefs: string[] = tabs.map((t) => t.href);
+  const moreItems = visible.filter((i) => !primaryHrefs.includes(i.href));
   // "More" reads as active whenever the current page lives inside the sheet,
   // so the bar never shows nothing selected.
   const moreActive = moreItems.some((i) => i.href === activeHref);
@@ -36,7 +50,7 @@ export function BottomNav({ activeHref, lang }: { activeHref: string; lang: Lang
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[var(--color-border)] bg-[var(--color-surface)] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {PRIMARY_TABS.map((tab) => {
+        {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeHref === tab.href;
           return (

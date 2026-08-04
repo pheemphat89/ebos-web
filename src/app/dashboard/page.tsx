@@ -2,9 +2,10 @@ import { AppShell } from "@/components/layouts/AppShell";
 import Dashboard from "@/components/prototype/Dashboard";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { requireGroup } from "@/lib/session";
 
 export default async function DashboardPage() {
-  const lang = await getLang();
+  const [lang, role] = await Promise.all([getLang(), requireGroup("overview")]);
   const today = new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", {
     day: "numeric",
     month: "short",
@@ -12,7 +13,7 @@ export default async function DashboardPage() {
   }).format(new Date());
 
   return (
-    <AppShell title={tr("dashboard", lang)} subtitle={today} lang={lang}>
+    <AppShell title={tr("dashboard", lang)} subtitle={today} lang={lang} role={role}>
       <div>
         <h2 className="text-lg font-semibold text-[var(--color-ink)]">
           {tr("goodMorning", lang)} 👋

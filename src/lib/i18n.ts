@@ -192,6 +192,10 @@ export const t: Record<string, Record<Lang, string>> = {
   toggleSidebar: { en: 'Toggle sidebar', th: 'ย่อ/ขยายเมนู' },
   openMenu: { en: 'Open menu', th: 'เปิดเมนู' },
   owner: { en: 'Owner', th: 'เจ้าของกิจการ' },
+  createProduct: { en: 'Create Product', th: 'สร้างสินค้า' },
+  developerTools: { en: 'Developer Tools', th: 'เครื่องมือนักพัฒนา' },
+  role: { en: 'Role', th: 'บทบาท' },
+  viewAsRole: { en: 'View as role', th: 'ดูในมุมมองบทบาท' },
 }
 
 export function tr(key: string, lang: Lang): string {
