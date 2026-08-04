@@ -1,54 +1,43 @@
 /**
- * Currency/number formatting for the whole app. HIVE displays Thai Baht
- * with an English UI (per PRD locale scope) — one helper here so no
- * component hand-rolls its own "฿" + toFixed combination.
+ * Presentation formatting. Pure functions, no I/O — safe to import from
+ * both Server and Client Components.
+ *
+ * Thai Baht is the reporting currency, so it is the default here rather
+ * than a parameter every call site has to remember to pass.
  */
-export function formatTHB(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  return `฿${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const THB = new Intl.NumberFormat("th-TH", {
+  style: "currency",
+  currency: "THB",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const NUMBER = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+const PERCENT = new Intl.NumberFormat("en-US", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+export function formatTHB(amount: number): string {
+  return THB.format(amount);
 }
 
-export function formatPercent(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  return `${value.toFixed(1)}%`;
+export function formatNumber(value: number): string {
+  return NUMBER.format(value);
 }
 
-/**
- * Human duration from a past date to now, e.g. "2y 3m", "5m", "12 days".
- * Used for supplier tenure (now − register date).
- */
-export function formatDurationSince(dateStr: string | null | undefined): string {
-  if (!dateStr) return "—";
-  const from = new Date(dateStr);
-  if (Number.isNaN(from.getTime())) return "—";
-
-  const now = new Date();
-  let months = (now.getFullYear() - from.getFullYear()) * 12 + (now.getMonth() - from.getMonth());
-  if (now.getDate() < from.getDate()) months -= 1;
-
-  if (months < 0) return "—";
-  if (months === 0) {
-    const days = Math.max(0, Math.floor((now.getTime() - from.getTime()) / 86_400_000));
-    return `${days} day${days === 1 ? "" : "s"}`;
-  }
-  const years = Math.floor(months / 12);
-  const rem = months % 12;
-  if (years === 0) return `${rem}m`;
-  return rem === 0 ? `${years}y` : `${years}y ${rem}m`;
+/** Takes a ratio (0.185), not a pre-multiplied percentage. */
+export function formatPercent(ratio: number): string {
+  return PERCENT.format(ratio);
 }
 
-/** Short "just now" / "5m ago" / "3h ago" style recency, for AI Copilot finding freshness. */
-export function formatRelativeTime(dateStr: string | null | undefined): string {
-  if (!dateStr) return "never";
-  const from = new Date(dateStr).getTime();
-  if (Number.isNaN(from)) return "never";
-
-  const seconds = Math.max(0, Math.floor((Date.now() - from) / 1000));
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+/** ISO date (YYYY-MM-DD) for `<input type="date">` and Postgres `date`. */
+export function toIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }

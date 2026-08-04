@@ -1,8 +1,0 @@
-sku,purchase_cost,freight_cost,duty_cost,handling_cost,overhead_cost,supplier
-COF-001,120,15,0,8,12,Chiang Rai Coffee Farm
-COF-002,210,18,0,8,15,Chiang Rai Coffee Farm
-COF-003,95,12,0,10,10,
-TEA-001,70,10,0,5,8,Northern Tea Estate
-EQP-001,280,25,30,10,15,
-EQP-002,620,40,65,12,20,
-PKG-001,60,8,0,4,6,Bangkok Packaging Co.
