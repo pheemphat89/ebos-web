@@ -12,7 +12,7 @@ export default async function SignupPage() {
         <div className="mb-6 flex items-center justify-center gap-2">
           <div className="h-6 w-6 rounded-md bg-[var(--color-brand)]" />
           <span className="font-[var(--font-display)] text-base font-semibold text-[var(--color-ink)]">
-            EBOS
+            HIVE
           </span>
         </div>
 

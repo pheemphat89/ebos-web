@@ -26,8 +26,8 @@ export default async function PlanningItemPage({ params }: { params: Promise<{ s
         labelEn={item.labelEn}
         labelTh={item.labelTh}
         locale={locale}
-        reasonEn="Planning & budgeting needs a budget/scenario data model, which EBOS hasn't built yet."
-        reasonTh="การวางแผนและงบประมาณต้องการโครงสร้างข้อมูลงบประมาณ/สถานการณ์จำลอง ซึ่ง EBOS ยังไม่ได้สร้าง"
+        reasonEn="Planning & budgeting needs a budget/scenario data model, which HIVE hasn't built yet."
+        reasonTh="การวางแผนและงบประมาณต้องการโครงสร้างข้อมูลงบประมาณ/สถานการณ์จำลอง ซึ่ง HIVE ยังไม่ได้สร้าง"
       />
     </AppShell>
   );

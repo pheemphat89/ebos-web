@@ -188,8 +188,8 @@ export const STREAM_CATALOG: readonly StreamDef[] = [
         labelEn: "LINE chat",
         labelTh: "แชท LINE",
         availability: "needs_key",
-        requiresEn: "A LINE Messaging API channel secret and access token, with the webhook pointed at EBOS.",
-        requiresTh: "channel secret และ access token ของ LINE Messaging API พร้อมตั้ง webhook มาที่ EBOS",
+        requiresEn: "A LINE Messaging API channel secret and access token, with the webhook pointed at HIVE.",
+        requiresTh: "channel secret และ access token ของ LINE Messaging API พร้อมตั้ง webhook มาที่ HIVE",
       },
       {
         method: "meta",

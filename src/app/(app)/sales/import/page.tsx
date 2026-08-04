@@ -38,7 +38,7 @@ export default async function ImportSalesPage() {
         <li>
           {t
             ? "ราคาทุกช่องเป็นราคารวม VAT แล้ว ระบบจะคำนวณยอดไม่รวม VAT ให้เอง"
-            : "All prices are inc-VAT (what the customer pays). EBOS derives the ex-VAT figure itself."}
+            : "All prices are inc-VAT (what the customer pays). HIVE derives the ex-VAT figure itself."}
         </li>
         <li>
           {t

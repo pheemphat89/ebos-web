@@ -29,7 +29,7 @@ export async function loginAction(
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: "That email and password don't match an EBOS account." };
+    return { error: "That email and password don't match an HIVE account." };
   }
 
   redirect("/dashboard");

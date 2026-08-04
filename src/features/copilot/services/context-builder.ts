@@ -18,7 +18,7 @@ export interface AdvisorContext {
 }
 
 const NO_DATA_SUMMARY =
-  "No data source is connected for this function yet — this module hasn't been built in EBOS.";
+  "No data source is connected for this function yet — this module hasn't been built in HIVE.";
 
 async function buildCfoContext(companyId: string): Promise<string> {
   const [orders, costing] = await Promise.all([

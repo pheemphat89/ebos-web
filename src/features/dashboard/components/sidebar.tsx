@@ -54,7 +54,7 @@ export function Sidebar({ modules, activeHref, dict, locale }: SidebarProps) {
     <aside className="hidden md:flex w-64 shrink-0 flex-col gap-5 overflow-y-auto bg-[var(--color-sidebar)] px-4 py-6 text-[var(--color-sidebar-foreground)]">
       <div className="flex items-center gap-2 px-2">
         <div className="h-6 w-6 rounded-md bg-[var(--color-sidebar-accent)]" />
-        <span className="font-[var(--font-display)] text-sm font-semibold text-white">EBOS</span>
+        <span className="font-[var(--font-display)] text-sm font-semibold text-white">HIVE</span>
       </div>
 
       <NavItem

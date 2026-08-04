@@ -1,70 +1,109 @@
 @import "tailwindcss";
 
 /*
- * Design decision: the marketing site (built separately) uses HIVE's full
- * dark/gold brand expression. The *product* — this file — deliberately does
- * not. Stripe, Linear, Vercel and Notion all converge on the same pattern
- * for actual working software: a light, low-chroma canvas, a dark sidebar
- * for wayfinding, and brand color reserved for primary actions and active
- * states only. Full-page dark-mode-as-default reads as "dashboard cosplay"
- * rather than a tool people work in for eight hours. We keep dark mode
- * available (see .dark below) as a user preference, not the identity.
+ * HIVE — Company CI (brand guideline) implementation.
+ *
+ * Tone: quiet luxury, premium, minimal, trust, intelligent. Spacious,
+ * clean, modern. Gold is the only chromatic accent in the neutral system;
+ * it is reserved for primary actions and active states, never used as a
+ * large fill. The secondary palette is strictly for status semantics
+ * (success / info / warning / danger) so colour always carries meaning.
+ *
+ * Everything below traces to the guideline. Where a value here differs
+ * from the raw hex in the CI sheet, the reason is noted inline.
  */
 
 @theme {
-  /* ---- Brand ---- */
-  --color-brand: #C8A96A;
-  --color-brand-foreground: #111111;
-  --color-brand-subtle: #F6EFDF;
+  /* ---- Primary palette (CI 3.2) ---- */
+  --color-brand: #C8A96A;              /* Gold */
+  --color-brand-foreground: #111111;   /* Matte Black — CI: gold button, black text */
+  --color-brand-subtle: #F6EFDF;       /* Tint of gold for subtle fills/badges */
 
-  /* ---- Neutral scale (canvas, text, borders) ---- */
-  --color-canvas: #FFFFFF;
-  --color-canvas-subtle: #FAFAFA;
+  --color-ink: #111111;                /* Matte Black */
+  --color-ink-muted: #888888;          /* Gray */
+  --color-graphite: #2B2B2B;           /* Graphite */
+
+  /* Warm White is the working canvas; cards sit on it in pure white so
+     they lift without needing a heavy border. */
+  --color-canvas: #F8F6F2;
+  --color-canvas-subtle: #F2EFE9;
   --color-surface: #FFFFFF;
-  --color-border: #E5E5E5;
-  --color-ink: #111111;
-  --color-ink-muted: #6B6B6B;
+  --color-border: #E4E0D8;             /* Warm-tinted border, keeps the palette from going cold */
 
-  /* ---- Sidebar (dark, Vercel/Linear pattern) ---- */
+  /* ---- Sidebar / header (CI 5: dark, subtle blur) ---- */
   --color-sidebar: #111111;
-  --color-sidebar-foreground: #D4D4D4;
-  --color-sidebar-active: #1C1C1C;
+  --color-sidebar-foreground: #B9B9B9;
+  --color-sidebar-active: #2B2B2B;     /* Graphite */
   --color-sidebar-accent: #C8A96A;
 
-  /* ---- Status ---- */
-  --color-success: #1F8A5C;
-  --color-success-subtle: #E8F5EE;
-  --color-danger: #C23B34;
-  --color-danger-subtle: #FBEAE9;
-  --color-warning: #B4791F;
-  --color-warning-subtle: #FBF1E1;
+  /* ---- Secondary palette (CI 3.2) — status only ---- */
+  --color-success: #2EBB57;            /* Emerald */
+  --color-success-subtle: #E7F7EC;
+  --color-info: #3F6DF6;               /* Blue */
+  --color-info-subtle: #E8EEFE;
+  --color-warning: #D5BA2B;            /* Orange/amber */
+  --color-warning-subtle: #FBF6E0;
+  --color-danger: #C94B4B;             /* Red */
+  --color-danger-subtle: #F9EAEA;
 
-  /* ---- Radius ---- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* ---- Radius (CI 4: card 20px, button 12px) ---- */
+  --radius-sm: 8px;                    /* Inputs, badges, small chips — 8px grid */
+  --radius-md: 12px;                   /* Button */
+  --radius-lg: 20px;                   /* Card */
 
-  /* ---- Typography ---- */
-  /* Inter/Plus Jakarta Sans/IBM Plex Mono are Latin-only — Noto Sans Thai
-     is appended so the browser automatically uses it for any Thai glyph
-     the primary font can't render, without needing a separate Thai-only
-     text style anywhere in the app. */
-  --font-sans: var(--font-inter), var(--font-noto-thai), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-sans);
-  --font-mono: var(--font-plex-mono), var(--font-noto-thai), ui-monospace, monospace;
+  /* ---- Elevation (CI 5: card = white background, soft shadow) ---- */
+  --shadow-card: 0 1px 2px rgba(17, 17, 17, 0.04), 0 4px 16px rgba(17, 17, 17, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(17, 17, 17, 0.06), 0 8px 24px rgba(17, 17, 17, 0.09);
+
+  /* ---- Typography (CI 3.3) ----
+     English: Plus Jakarta Sans (heading), Inter (body), IBM Plex Sans (number).
+     Thai: LINE Seed Sans TH.
+
+     LINE Seed Sans TH is not distributed on Google Fonts, so it cannot be
+     pulled in via next/font/google like the others. It is referenced first
+     in every stack so it takes over the moment the font files are added
+     (see README), and Noto Sans Thai — which IS on Google Fonts and covers
+     the same glyph set — renders Thai correctly until then. The Latin
+     faces carry no Thai glyphs at all, so a Thai fallback is required
+     rather than optional. */
+  --font-sans: var(--font-inter), "LINE Seed Sans TH", var(--font-noto-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), "LINE Seed Sans TH", var(--font-noto-thai), var(--font-sans);
+  --font-mono: var(--font-plex-sans), "LINE Seed Sans TH", var(--font-noto-thai), ui-sans-serif, sans-serif;
 }
 
+/*
+ * Dark surface treatment, used by the marketing site (which opts in with
+ * `.dark`) and available as a product preference. The product itself
+ * stays on the warm-white canvas by default: an eight-hour working tool
+ * reads better light, and the CI's "quiet luxury" comes from restraint
+ * and space rather than from a dark fill.
+ */
 .dark {
-  --color-canvas: #0B0B0B;
-  --color-canvas-subtle: #111111;
-  --color-surface: #161616;
-  --color-border: #2A2A2A;
-  --color-ink: #F2F2F2;
-  --color-ink-muted: #9A9A9A;
+  --color-canvas: #111111;
+  --color-canvas-subtle: #1A1A1A;
+  --color-surface: #2B2B2B;
+  --color-border: #3A3A3A;
+  --color-ink: #F8F6F2;
+  --color-ink-muted: #888888;
 }
 
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* CI 3.3: body weight 400–500 */
+  font-weight: 400;
+}
+
+/* CI 3.3: heading weight 700 */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* CI 3.4 icon style: Lucide line icons at 2px stroke. Lucide's default is
+   1.5px, so this sets the brand weight globally rather than passing
+   strokeWidth at every call site. */
+svg.lucide {
+  stroke-width: 2px;
 }

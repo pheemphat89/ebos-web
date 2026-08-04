@@ -60,8 +60,8 @@ export default async function ApiPage() {
       </h1>
       <p className="mb-6 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)]">
         {t
-          ? "ระบบใดก็ตามที่ส่ง HTTP POST ได้ — POS, Zapier, Make, n8n หรือสคริปต์ของคุณเอง — ส่งข้อมูลเข้า EBOS ทางนี้ได้ นี่คือเหตุผลที่ยังไม่ต้องมีตัวเชื่อม POS เฉพาะยี่ห้อ ส่งซ้ำได้ปลอดภัยเพราะเลขที่คำสั่งขายที่มีอยู่แล้วจะถูกข้าม"
-          : "Any system that can send an HTTP POST — a POS, Zapier, Make, n8n, or your own script — feeds EBOS through here. That is why no vendor-specific POS connector is needed yet. Retries are safe: an order_no that already exists is skipped."}
+          ? "ระบบใดก็ตามที่ส่ง HTTP POST ได้ — POS, Zapier, Make, n8n หรือสคริปต์ของคุณเอง — ส่งข้อมูลเข้า HIVE ทางนี้ได้ นี่คือเหตุผลที่ยังไม่ต้องมีตัวเชื่อม POS เฉพาะยี่ห้อ ส่งซ้ำได้ปลอดภัยเพราะเลขที่คำสั่งขายที่มีอยู่แล้วจะถูกข้าม"
+          : "Any system that can send an HTTP POST — a POS, Zapier, Make, n8n, or your own script — feeds HIVE through here. That is why no vendor-specific POS connector is needed yet. Retries are safe: an order_no that already exists is skipped."}
       </p>
 
       {!enabled && (

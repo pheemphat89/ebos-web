@@ -1,5 +1,5 @@
 /**
- * Currency/number formatting for the whole app. EBOS displays Thai Baht
+ * Currency/number formatting for the whole app. HIVE displays Thai Baht
  * with an English UI (per PRD locale scope) — one helper here so no
  * component hand-rolls its own "฿" + toFixed combination.
  */

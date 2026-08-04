@@ -87,7 +87,7 @@ export const dictionaries = {
       modulesIncluded: "โมดูล",
       advisorsIncluded: "ที่ปรึกษา",
       planSwitchNote:
-        "การเปลี่ยนแพ็กเกจมีผลทันทีทั่วทั้งระบบ ยังไม่มีการเรียกเก็บเงิน — สามารถเปลี่ยนแพ็กเกจได้ฟรีในช่วงพัฒนา EBOS",
+        "การเปลี่ยนแพ็กเกจมีผลทันทีทั่วทั้งระบบ ยังไม่มีการเรียกเก็บเงิน — สามารถเปลี่ยนแพ็กเกจได้ฟรีในช่วงพัฒนา HIVE",
     },
     copilot: {
       noDataSource: "ยังไม่มีแหล่งข้อมูลเชื่อมต่อสำหรับส่วนนี้ จึงยังไม่สามารถตอบโดยอ้างอิงตัวเลขจริงได้",
@@ -102,7 +102,7 @@ export const dictionaries = {
       password: "รหัสผ่าน",
       logIn: "เข้าสู่ระบบ →",
       loggingIn: "กำลังเข้าสู่ระบบ…",
-      newToEbos: "ยังไม่มีบัญชี EBOS?",
+      newToEbos: "ยังไม่มีบัญชี HIVE?",
       startFree: "เริ่มใช้ฟรีกับ Ant",
     },
     signup: {
@@ -118,7 +118,7 @@ export const dictionaries = {
       checkEmail: "ตรวจสอบอีเมลเพื่อยืนยันบัญชีของคุณ แล้วเข้าสู่ระบบ",
     },
     marketing: {
-      brand: "EBOS",
+      brand: "HIVE",
       navHow: "วิธีการทำงาน",
       navBoard: "บอร์ดที่ปรึกษา",
       navModules: "สิ่งที่ทำได้",
@@ -151,7 +151,7 @@ export const dictionaries = {
       finalTitle: "มีบอร์ดที่ปรึกษาที่ธุรกิจคุณจ่ายไหวจริง ๆ",
       finalSub: "เริ่มฟรีกับแพ็กเกจ Ant ไม่ต้องใช้บัตรเครดิต",
       finalCta: "เริ่มใช้ฟรี →",
-      footerCopyright: "© 2026 EBOS สร้างมาเพื่อ SME",
+      footerCopyright: "© 2026 HIVE สร้างมาเพื่อ SME",
     },
   },
   en: {
@@ -233,7 +233,7 @@ export const dictionaries = {
       modulesIncluded: "modules",
       advisorsIncluded: "advisors",
       planSwitchNote:
-        "Switching takes effect immediately across the whole system. No billing yet — plans are free to switch while EBOS is in development.",
+        "Switching takes effect immediately across the whole system. No billing yet — plans are free to switch while HIVE is in development.",
     },
     copilot: {
       noDataSource: "No data source is connected for this function yet, so I can't answer that grounded in real numbers.",
@@ -248,7 +248,7 @@ export const dictionaries = {
       password: "Password",
       logIn: "Log in →",
       loggingIn: "Logging in…",
-      newToEbos: "New to EBOS?",
+      newToEbos: "New to HIVE?",
       startFree: "Start free with Ant",
     },
     signup: {
@@ -264,7 +264,7 @@ export const dictionaries = {
       checkEmail: "Check your email to confirm your account, then log in.",
     },
     marketing: {
-      brand: "EBOS",
+      brand: "HIVE",
       navHow: "How it works",
       navBoard: "The board",
       navModules: "What it does",
@@ -297,7 +297,7 @@ export const dictionaries = {
       finalTitle: "Get a board of advisors your business can actually afford.",
       finalSub: "Free to start on Ant. No credit card required.",
       finalCta: "Start free →",
-      footerCopyright: "© 2026 EBOS. Made for SMEs.",
+      footerCopyright: "© 2026 HIVE. Made for SMEs.",
     },
   },
 } as const;

@@ -2,7 +2,7 @@
  * Domain layer: pure types and business rules, zero framework or DB
  * dependencies. Nothing in this file imports Next.js, React, or Supabase —
  * that's what makes it unit-testable in isolation and safe to import from
- * both server code and, later, a mobile client if EBOS ever needs one.
+ * both server code and, later, a mobile client if HIVE ever needs one.
  */
 
 export type PlanId = "ant" | "bee" | "bever";

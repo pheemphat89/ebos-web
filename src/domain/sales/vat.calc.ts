@@ -82,9 +82,9 @@ export function calcOrderTotals(input: OrderChargeInput): OrderTotals {
 }
 
 /**
- * Compares the total EBOS computes against the one the source stated.
+ * Compares the total HIVE computes against the one the source stated.
  *
- * Sources round per line while EBOS rounds once at the end, so exact
+ * Sources round per line while HIVE rounds once at the end, so exact
  * equality is the wrong test — anything within a satang per line is
  * rounding, not a data problem. A larger gap means the feed is missing a
  * charge or a discount column and the import should say so rather than

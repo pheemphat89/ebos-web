@@ -8,7 +8,7 @@ import type { FlatSalesRow } from "@/domain/ingestion/sales-record.parse";
  *
  * The generic inbound door for sales records. Any system that can send an
  * HTTP POST — a POS webhook, Zapier, Make, n8n, a warehouse script — feeds
- * EBOS through here, which is why there is no vendor-specific POS or Meta
+ * HIVE through here, which is why there is no vendor-specific POS or Meta
  * connector: those become a mapping exercise on the sender's side rather
  * than a new pipeline here.
  *
@@ -35,7 +35,7 @@ function json(body: unknown, status: number): Response {
 export async function POST(request: Request): Promise<Response> {
   if (!hasServiceRoleKey()) {
     return json(
-      { error: "This EBOS instance has no SUPABASE_SERVICE_ROLE_KEY configured, so the ingest API is disabled." },
+      { error: "This HIVE instance has no SUPABASE_SERVICE_ROLE_KEY configured, so the ingest API is disabled." },
       503
     );
   }

@@ -25,7 +25,7 @@ const REFRESH_COOLDOWN_MS = 60_000;
 const LOCALE_NAME: Record<Locale, string> = { th: "Thai (ภาษาไทย)", en: "English" };
 
 function personaSystemPrompt(agentId: AgentId, locale: Locale): string {
-  return `You are the ${AGENT_LABELS[agentId]} — ${AGENT_DOMAIN_LABELS[agentId]} — advisor on an AI board of advisors for a small/medium business, inside a product called EBOS. You speak in plain, direct, non-corporate language. You ONLY state what is directly supported by the data you're given. Never invent numbers, trends, or facts that aren't present in the data. If the data shows nothing notable, say so plainly instead of inventing urgency. Respond in ${LOCALE_NAME[locale]}, regardless of what language the data labels below are in.`;
+  return `You are the ${AGENT_LABELS[agentId]} — ${AGENT_DOMAIN_LABELS[agentId]} — advisor on an AI board of advisors for a small/medium business, inside a product called HIVE. You speak in plain, direct, non-corporate language. You ONLY state what is directly supported by the data you're given. Never invent numbers, trends, or facts that aren't present in the data. If the data shows nothing notable, say so plainly instead of inventing urgency. Respond in ${LOCALE_NAME[locale]}, regardless of what language the data labels below are in.`;
 }
 
 export interface FindingResult {

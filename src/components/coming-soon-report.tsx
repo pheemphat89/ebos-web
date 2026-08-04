@@ -14,7 +14,7 @@ interface ComingSoonReportProps {
  * Honest placeholder for any report/planning item with no real data model
  * behind it yet (most of CRM and Accounting, several Sales/Marketing/
  * Operation reports — see report-catalog.ts). Same principle used
- * everywhere else in EBOS: never fabricate numbers, say plainly what's
+ * everywhere else in HIVE: never fabricate numbers, say plainly what's
  * missing instead.
  */
 export function ComingSoonReport({ labelEn, labelTh, locale, reasonEn, reasonTh }: ComingSoonReportProps) {

@@ -85,24 +85,24 @@ export function getReport(slug: string): ReportDef | undefined {
 /** Why a given department's placeholder reports have nothing to show yet. */
 export const DEPARTMENT_PLACEHOLDER_REASON: Record<ReportDepartment, { en: string; th: string }> = {
   sales: {
-    en: "This report needs a data model EBOS doesn't have yet (promotions, quotations, or CRM pipeline/lead tracking).",
-    th: "รายงานนี้ต้องการข้อมูลที่ EBOS ยังไม่มี (โปรโมชัน ใบเสนอราคา หรือไปป์ไลน์/ลูกค้าเป้าหมายใน CRM)",
+    en: "This report needs a data model HIVE doesn't have yet (promotions, quotations, or CRM pipeline/lead tracking).",
+    th: "รายงานนี้ต้องการข้อมูลที่ HIVE ยังไม่มี (โปรโมชัน ใบเสนอราคา หรือไปป์ไลน์/ลูกค้าเป้าหมายใน CRM)",
   },
   marketing: {
-    en: "This report needs ad-channel or content data EBOS doesn't collect yet — campaign spend/ROAS is already tracked under Marketing & ads.",
-    th: "รายงานนี้ต้องการข้อมูลช่องทางโฆษณาหรือคอนเทนต์ที่ EBOS ยังไม่ได้เก็บ — งบและ ROAS ของแคมเปญมีอยู่แล้วในหน้าการตลาด",
+    en: "This report needs ad-channel or content data HIVE doesn't collect yet — campaign spend/ROAS is already tracked under Marketing & ads.",
+    th: "รายงานนี้ต้องการข้อมูลช่องทางโฆษณาหรือคอนเทนต์ที่ HIVE ยังไม่ได้เก็บ — งบและ ROAS ของแคมเปญมีอยู่แล้วในหน้าการตลาด",
   },
   operation: {
-    en: "This report needs a data model EBOS doesn't have yet (warehouse locations, shipping carriers, or returns).",
-    th: "รายงานนี้ต้องการข้อมูลที่ EBOS ยังไม่มี (ตำแหน่งคลังสินค้า บริษัทขนส่ง หรือการคืนสินค้า)",
+    en: "This report needs a data model HIVE doesn't have yet (warehouse locations, shipping carriers, or returns).",
+    th: "รายงานนี้ต้องการข้อมูลที่ HIVE ยังไม่มี (ตำแหน่งคลังสินค้า บริษัทขนส่ง หรือการคืนสินค้า)",
   },
   crm: {
-    en: "CRM reporting needs a customer record system, which EBOS hasn't built yet — sales orders currently store only a free-text customer name.",
-    th: "รายงาน CRM ต้องการระบบข้อมูลลูกค้าซึ่ง EBOS ยังไม่ได้สร้าง — ขณะนี้คำสั่งซื้อเก็บแค่ชื่อลูกค้าเป็นข้อความเท่านั้น",
+    en: "CRM reporting needs a customer record system, which HIVE hasn't built yet — sales orders currently store only a free-text customer name.",
+    th: "รายงาน CRM ต้องการระบบข้อมูลลูกค้าซึ่ง HIVE ยังไม่ได้สร้าง — ขณะนี้คำสั่งซื้อเก็บแค่ชื่อลูกค้าเป็นข้อความเท่านั้น",
   },
   accounting: {
-    en: "Accounting reports need a general ledger (chart of accounts, journal entries), which EBOS hasn't built yet.",
-    th: "รายงานบัญชีต้องการสมุดบัญชีแยกประเภท (ผังบัญชี รายการบันทึกบัญชี) ซึ่ง EBOS ยังไม่ได้สร้าง",
+    en: "Accounting reports need a general ledger (chart of accounts, journal entries), which HIVE hasn't built yet.",
+    th: "รายงานบัญชีต้องการสมุดบัญชีแยกประเภท (ผังบัญชี รายการบันทึกบัญชี) ซึ่ง HIVE ยังไม่ได้สร้าง",
   },
 };
 
