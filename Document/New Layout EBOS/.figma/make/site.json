@@ -1,0 +1,10 @@
+{
+  "description": "Enables SMEs to track performance, analyze data, and manage sales, finance, inventory with bilingual support and responsive design for desktop and mobile.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

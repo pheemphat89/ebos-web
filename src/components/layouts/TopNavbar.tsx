@@ -1,66 +1,84 @@
-import Link from "next/link";
-import { Search, Bell } from "lucide-react";
-import { APP_NAME } from "@/config/navigation";
+"use client";
+
+import { Menu, PanelLeft, Search, Bell } from "lucide-react";
+import { tr, type Lang } from "@/lib/i18n";
+import { LanguageToggle } from "./LanguageToggle";
 
 /**
- * Sticky top bar: breadcrumb-style page title on the left, utilities on
- * the right. The brand mark only appears below `lg`, where the Sidebar is
- * hidden, so the two never show it at once.
+ * Top bar: menu controls on the left, utilities on the right.
  *
- * Search is rendered as a non-functional affordance deliberately — see the
- * comment on the button. It is disabled rather than fake-interactive so it
- * cannot mislead.
+ * Search and notifications are rendered disabled rather than as
+ * fake-interactive controls — there is no search index and no
+ * notification source yet, and a control that looks live but does
+ * nothing is worse than one that plainly says it is not ready.
  */
-export function TopNavbar({ title, subtitle }: { title: string; subtitle?: string }) {
+export function TopNavbar({
+  title,
+  subtitle,
+  lang,
+  onOpenMobile,
+  onToggleCollapse,
+}: {
+  title: string;
+  subtitle?: string;
+  lang: Lang;
+  onOpenMobile: () => void;
+  onToggleCollapse: () => void;
+}) {
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)]/80 px-4 backdrop-blur-sm lg:px-6">
-      <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-        <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[11px] font-bold text-white">
-          E
-        </span>
-        <span className="text-sm font-semibold text-[var(--color-ink)]">{APP_NAME}</span>
-      </Link>
-
-      <div className="hidden min-w-0 flex-col lg:flex">
-        <h1 className="truncate text-sm font-semibold text-[var(--color-ink)]">{title}</h1>
-        {subtitle && (
-          <p className="truncate text-xs text-[var(--color-ink-muted)]">{subtitle}</p>
-        )}
-      </div>
-
-      <div className="ml-auto flex items-center gap-1">
-        {/* Command palette is in 05_UI_GUIDELINE's component list but has no
-            index to search yet. Shown disabled so the shortcut hint stays
-            discoverable without implying it works. */}
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
-          disabled
-          aria-label="Search (not yet available)"
-          className="flex h-8 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 text-xs text-[var(--color-ink-subtle)] disabled:opacity-60"
+          onClick={onOpenMobile}
+          aria-label={tr("openMenu", lang)}
+          className="rounded-[var(--radius-md)] p-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] lg:hidden"
         >
-          <Search className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Search</span>
-          <kbd className="hidden rounded bg-[var(--color-surface-muted)] px-1 font-sans text-[10px] sm:inline">
-            ⌘K
-          </kbd>
+          <Menu className="h-4.5 w-4.5" />
         </button>
 
         <button
           type="button"
+          onClick={onToggleCollapse}
+          aria-label={tr("toggleSidebar", lang)}
+          className="hidden rounded-[var(--radius-md)] p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] lg:flex"
+        >
+          <PanelLeft className="h-4 w-4" />
+        </button>
+
+        <div className="min-w-0">
+          <h1 className="truncate text-sm font-semibold leading-tight text-[var(--color-ink)]">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="hidden truncate text-[11px] text-[var(--color-ink-muted)] sm:block">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="relative hidden items-center sm:flex">
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--color-ink-subtle)]" />
+          <input
+            type="text"
+            disabled
+            placeholder={tr("searchPlaceholder", lang)}
+            className="w-36 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-muted)] py-1.5 pl-8 pr-3 text-xs text-[var(--color-ink)] outline-none transition-all placeholder:text-[var(--color-ink-subtle)] disabled:cursor-not-allowed disabled:opacity-70"
+          />
+        </div>
+
+        <LanguageToggle lang={lang} />
+
+        <button
+          type="button"
           disabled
-          aria-label="Notifications (not yet available)"
-          className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink-muted)] disabled:opacity-60"
+          aria-label={tr("notifications", lang)}
+          className="relative rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-2 text-[var(--color-ink-muted)] disabled:opacity-70"
         >
           <Bell className="h-4 w-4" />
         </button>
-
-        <Link
-          href="/settings"
-          aria-label="Settings"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] text-[11px] font-semibold text-white"
-        >
-          E
-        </Link>
       </div>
     </header>
   );

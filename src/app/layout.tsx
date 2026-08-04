@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Inter, Noto_Sans_Thai } from "next/font/google";
-import { APP_NAME, APP_TAGLINE } from "@/config/navigation";
+import { APP_NAME } from "@/config/navigation";
 import "./globals.css";
 
 /*
@@ -24,7 +24,7 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — ${APP_TAGLINE}`,
+  title: `${APP_NAME} — Enterprise Business Operating System`,
   description:
     "AI-powered Business Operating System for SMEs: costing, pricing, sales intelligence, analytics, forecasting and an AI copilot.",
 };

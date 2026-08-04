@@ -1,86 +1,83 @@
+import type { Route } from "next";
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
-  Package,
-  Truck,
-  Calculator,
-  Tag,
-  ShoppingCart,
-  Boxes,
-  ClipboardList,
-  BarChart3,
+  ChartNoAxesCombined,
+  Sparkles,
+  PencilLine,
+  PlusCircle,
+  ArrowLeftRight,
+  FileText,
+  Grid3x3,
+  CalendarRange,
   TrendingUp,
   Wallet,
-  Sparkles,
+  Boxes,
+  Database,
   Settings,
 } from "lucide-react";
 
 /**
- * Single source of truth for the left navigation.
+ * Single source of truth for navigation, mirroring the structure in
+ * Document/New Layout EBOS.
  *
- * Per 06_DEVELOPMENT_RULE ("no hardcoded values inside UI"), the Sidebar
- * renders whatever this file declares rather than hard-coding links — so
- * adding a module is a data change, not a component edit.
+ * The grouping encodes a real distinction worth preserving: `execution`
+ * is where data is entered, `reports` is where it is read back, and
+ * `operations` is where it is analysed. The same subject (sales) appears
+ * in both Execution and Operations because recording a sale and studying
+ * sales are different jobs done by different people.
  *
- * Groups mirror the Core Modules in 01_PROJECT_OVERVIEW.md, ordered by the
- * dependency chain in 04_DATABASE_DESIGN.md:
- *   Products -> Costs -> Pricing -> Sales -> Analytics
+ * Labels are dictionary keys resolved through lib/i18n, not literals —
+ * 06_DEVELOPMENT_RULE forbids hardcoded values in UI.
  */
 
+export type NavGroupId =
+  | "overview"
+  | "execution"
+  | "reports"
+  | "planning"
+  | "operations"
+  | "configuration";
+
 export interface NavItem {
-  href: string;
-  label: string;
+  /** Typed against the real route tree — `typedRoutes` fails the build on a broken link. */
+  href: Route;
+  /** Key into CHROME in lib/i18n.ts. */
+  labelKey: string;
   icon: LucideIcon;
-  /** Rendered but not yet backed by a feature — shown with a "Soon" chip. */
-  planned?: boolean;
+  group: NavGroupId;
 }
 
-export interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
+export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard, group: "overview" },
+  { href: "/analysis", labelKey: "analysis", icon: ChartNoAxesCombined, group: "overview" },
+  { href: "/ai", labelKey: "aiAgents", icon: Sparkles, group: "overview" },
 
-export const NAVIGATION: readonly NavGroup[] = [
-  {
-    label: "Overview",
-    items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }],
-  },
-  {
-    label: "Master Data",
-    items: [
-      { href: "/products", label: "Products", icon: Package },
-      { href: "/suppliers", label: "Suppliers", icon: Truck },
-    ],
-  },
-  {
-    label: "Costing & Pricing",
-    items: [
-      { href: "/costing", label: "Cost Engine", icon: Calculator },
-      { href: "/pricing", label: "Pricing Engine", icon: Tag },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      { href: "/sales", label: "Sales", icon: ShoppingCart },
-      { href: "/purchasing", label: "Purchasing", icon: ClipboardList },
-      { href: "/inventory", label: "Inventory", icon: Boxes },
-    ],
-  },
-  {
-    label: "Intelligence",
-    items: [
-      { href: "/analytics", label: "Analytics", icon: BarChart3 },
-      { href: "/forecast", label: "Forecast", icon: TrendingUp },
-      { href: "/finance", label: "Finance", icon: Wallet },
-      { href: "/ai", label: "AI Copilot", icon: Sparkles },
-    ],
-  },
-  {
-    label: "System",
-    items: [{ href: "/settings", label: "Settings", icon: Settings }],
-  },
+  { href: "/execution/sales", labelKey: "salesEntry", icon: PencilLine, group: "execution" },
+  { href: "/execution/purchase-order", labelKey: "poEntry", icon: PlusCircle, group: "execution" },
+  { href: "/execution/ar-ap", labelKey: "arApEntry", icon: ArrowLeftRight, group: "execution" },
+
+  { href: "/reports/pnl", labelKey: "pnlReport", icon: FileText, group: "reports" },
+  { href: "/reports/psi", labelKey: "psiReport", icon: Grid3x3, group: "reports" },
+
+  { href: "/planning/budget", labelKey: "budgetForecast", icon: CalendarRange, group: "planning" },
+
+  { href: "/sales", labelKey: "sales", icon: TrendingUp, group: "operations" },
+  { href: "/finance", labelKey: "finance", icon: Wallet, group: "operations" },
+  { href: "/inventory", labelKey: "inventory", icon: Boxes, group: "operations" },
+
+  { href: "/data-setup", labelKey: "dataSetup", icon: Database, group: "configuration" },
+  { href: "/settings", labelKey: "settings", icon: Settings, group: "configuration" },
+];
+
+export const NAV_GROUP_ORDER: readonly NavGroupId[] = [
+  "overview",
+  "execution",
+  "reports",
+  "planning",
+  "operations",
+  "configuration",
 ];
 
 export const APP_NAME = "EBOS";
-export const APP_TAGLINE = "Enterprise Business Operating System";
+export const APP_SUBTITLE_KEY = "analysis";

@@ -25,7 +25,10 @@ const eslintConfig = [
     },
   },
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts"],
+    // Document/ holds specs and the Figma reference export. It is read as
+    // source material, never built or shipped, so it is neither linted nor
+    // typechecked (see tsconfig "exclude").
+    ignores: [".next/**", "node_modules/**", "next-env.d.ts", "Document/**"],
   },
 ];
 
