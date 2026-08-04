@@ -1,18 +1,27 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypeScript from "eslint-config-next/typescript";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({ baseDirectory: __dirname });
-
+/**
+ * Native flat config.
+ *
+ * eslint-config-next 16 exports flat-config arrays directly, so the
+ * @eslint/eslintrc FlatCompat shim is not needed — and under ESLint 10 it
+ * actively breaks, throwing "Converting circular structure to JSON" while
+ * trying to serialise the react plugin for a legacy schema check.
+ */
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextCoreWebVitals,
+  ...nextTypeScript,
   {
     rules: {
       // 06_DEVELOPMENT_RULE: "No any type. Always strict typing."
       "@typescript-eslint/no-explicit-any": "error",
+      // Unused values are almost always a leftover; `_`-prefixed args are
+      // the documented escape hatch for signatures we do not control.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
     },
   },
   {
