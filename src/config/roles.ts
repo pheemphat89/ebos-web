@@ -55,6 +55,14 @@ export function allowedGroups(role: Role): NavGroupId[] {
 export const ROLE_COOKIE = "ebos_role";
 export const DEFAULT_ROLE: Role = "owner";
 
-export function parseRole(value: string | undefined): Role {
-  return (ROLES as readonly string[]).includes(value ?? "") ? (value as Role) : DEFAULT_ROLE;
+/**
+ * `fallback` is explicit at every call site rather than defaulted, because
+ * the safe answer differs by context: an unrecognised cookie on a local
+ * machine should land on DEFAULT_ROLE, but a signed-in user with no role
+ * row must land on the LEAST privileged role. Making the caller state
+ * which it wants stops the permissive case from being inherited by
+ * accident.
+ */
+export function parseRole(value: string | undefined, fallback: Role = DEFAULT_ROLE): Role {
+  return (ROLES as readonly string[]).includes(value ?? "") ? (value as Role) : fallback;
 }

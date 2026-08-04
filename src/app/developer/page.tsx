@@ -6,14 +6,18 @@ import { NAV_ITEMS } from "@/config/navigation";
 import { ROLES, ROLE_LABELS, canAccessGroup } from "@/config/roles";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
-import { requireGroup } from "@/lib/session";
+import { requireGroup, getSession } from "@/lib/session";
 
 /**
  * Developer tooling, gathered under Configuration so the controls that can
  * reshape the system sit behind a single authority (owner-only).
  */
 export default async function DeveloperPage() {
-  const [lang, role] = await Promise.all([getLang(), requireGroup("configuration")]);
+  const [lang, role, session] = await Promise.all([
+    getLang(),
+    requireGroup("configuration"),
+    getSession(),
+  ]);
   const th = lang === "th";
 
   const env = [
@@ -35,12 +39,37 @@ export default async function DeveloperPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <RoleSwitcher current={role} lang={lang} />
-          <p className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-warning-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--color-ink)]">
-            {th
-              ? "⚠ สิทธิ์ตอนนี้เก็บใน cookie ซึ่งผู้ใช้แก้ได้ จึงเป็นเพียงการซ่อน UI ยังไม่ใช่ระบบความปลอดภัย ต้องบังคับด้วย RLS ใน Postgres ก่อนใช้งานจริง"
-              : "⚠ The role currently lives in a cookie, which the client controls. This gates the UI only — it is not security. Enforcement must move to Postgres RLS before real users touch it."}
-          </p>
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <Badge variant={session.authenticated ? "success" : "warning"}>
+              {session.authenticated
+                ? th
+                  ? "จากฐานข้อมูล"
+                  : "From database"
+                : th
+                  ? "จาก cookie (ยังไม่ได้เข้าสู่ระบบ)"
+                  : "From cookie (not signed in)"}
+            </Badge>
+            {session.email && (
+              <span className="text-[var(--color-ink-muted)]">{session.email}</span>
+            )}
+          </div>
+
+          {session.authenticated ? (
+            <p className="rounded-[var(--radius-md)] bg-[var(--color-success-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--color-ink)]">
+              {th
+                ? "บทบาทมาจากตาราง user_roles ตามบัญชีที่เข้าสู่ระบบ ผู้ใช้แก้เองไม่ได้ การสลับบทบาทด้านล่างจึงไม่มีผล"
+                : "Role comes from the user_roles table for the signed-in account and cannot be forged by the client. The switcher below has no effect while signed in."}
+            </p>
+          ) : (
+            <>
+              <RoleSwitcher current={role} lang={lang} />
+              <p className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-warning-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--color-ink)]">
+                {th
+                  ? "⚠ ยังไม่ได้เข้าสู่ระบบ บทบาทจึงมาจาก cookie ซึ่งผู้ใช้แก้ได้ — เป็นเพียงการซ่อน UI ไม่ใช่ระบบความปลอดภัย รัน schema-auth.sql แล้วเข้าสู่ระบบเพื่อใช้สิทธิ์จริง"
+                  : "⚠ Not signed in, so the role comes from a client-writable cookie. This gates the UI only — it is not security. Run schema-auth.sql and sign in to use real authority."}
+              </p>
+            </>
+          )}
         </CardContent>
       </Card>
 
