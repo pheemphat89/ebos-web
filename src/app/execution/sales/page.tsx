@@ -66,6 +66,12 @@ export default async function SalesPage({
         disabledReason={readinessReason(formData.readiness, lang)}
       />
 
+      <SalesBulkPanel
+        lang={lang}
+        disabled={orders.readiness !== "ok"}
+        disabledReason={readinessReason(orders.readiness, lang)}
+      />
+
       <SalesFilters
         filter={filter}
         lang={lang}
@@ -78,12 +84,6 @@ export default async function SalesPage({
         unitCount={orders.unitCount}
         revenueOrderCount={orders.revenueOrderCount}
         lang={lang}
-      />
-
-      <SalesBulkPanel
-        lang={lang}
-        disabled={orders.readiness !== "ok"}
-        disabledReason={readinessReason(orders.readiness, lang)}
       />
     </AppShell>
   );

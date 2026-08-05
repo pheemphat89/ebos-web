@@ -91,23 +91,17 @@ export function SalesOrderForm({
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          disabled={disabled}
-          title={disabledReason}
-          className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ backgroundColor: "var(--primary)" }}
-        >
-          {th ? "+ บันทึกการขายใหม่" : "+ New sales record"}
-        </button>
-        {disabled && disabledReason && (
-          <span className="text-xs" style={{ color: "#b45309" }}>
-            {disabledReason}
-          </span>
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={disabled}
+        title={disabledReason}
+        className="w-full py-3 px-4 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        style={{ backgroundColor: "var(--card)", borderColor: "var(--border)", color: "var(--primary)" }}
+      >
+        <span>+</span>
+        <span>{th ? "บันทึกการขายใหม่" : "New sales record"}</span>
+      </button>
     );
   }
 
