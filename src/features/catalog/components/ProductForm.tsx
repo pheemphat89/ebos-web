@@ -84,7 +84,9 @@ export function ProductForm({
   const th = lang === "th";
   const [state, formAction] = useActionState(createProductAction, idleState);
   const [adding, setAdding] = useState<AddKind | null>(null);
-  const [collapsed, setCollapsed] = useState<Set<SectionId>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<SectionId>>(
+    new Set(["basic", "classification", "pricing", "inventory", "dates", "description"])
+  );
   const [formExpanded, setFormExpanded] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
