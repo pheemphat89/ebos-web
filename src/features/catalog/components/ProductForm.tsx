@@ -85,6 +85,7 @@ export function ProductForm({
   const [state, formAction] = useActionState(createProductAction, idleState);
   const [adding, setAdding] = useState<AddKind | null>(null);
   const [collapsed, setCollapsed] = useState<Set<SectionId>>(new Set());
+  const [formExpanded, setFormExpanded] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const label = (row: LookupRow) => (th ? row.name_th : row.name_en);
@@ -100,22 +101,45 @@ export function ProductForm({
 
   return (
     <div className="space-y-4">
-      <form
-        ref={formRef}
-        action={formAction}
-        className="rounded-xl border p-5"
-        style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
-      >
-        <div className="mb-4">
-          <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
-            {th ? "สร้างสินค้า" : "Create product"}
-          </h3>
-          <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-            {th ? "ช่องที่มี " : "Fields marked "}
-            <span className="text-[#dc2626]">*</span>
-            {th ? " เป็นช่องบังคับ" : " are required"}
-          </p>
-        </div>
+      {!formExpanded && (
+        <button
+          type="button"
+          onClick={() => setFormExpanded(true)}
+          className="w-full py-3 px-4 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2"
+          style={{ backgroundColor: "var(--card)", borderColor: "var(--border)", color: "var(--primary)" }}
+        >
+          <span>+</span>
+          <span>{th ? "สินค้าใหม่" : "New product"}</span>
+        </button>
+      )}
+
+      {formExpanded && (
+        <form
+          ref={formRef}
+          action={formAction}
+          className="rounded-xl border p-5"
+          style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
+        >
+          <div className="mb-4 flex items-start justify-between">
+            <div>
+              <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
+                {th ? "สร้างสินค้า" : "Create product"}
+              </h3>
+              <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                {th ? "ช่องที่มี " : "Fields marked "}
+                <span className="text-[#dc2626]">*</span>
+                {th ? " เป็นช่องบังคับ" : " are required"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFormExpanded(false)}
+              className="mt-0 text-lg leading-none"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              ✕
+            </button>
+          </div>
 
         <Section id="basic" collapsed={collapsed} onToggle={toggleSection} title={th ? "ข้อมูลพื้นฐาน" : "Basic info"}>
           <Field label={th ? "รหัสสินค้า (SKU)" : "SKU"} required>
@@ -254,7 +278,8 @@ export function ProductForm({
             </span>
           )}
         </div>
-      </form>
+        </form>
+      )}
 
       {adding && <AddDialog kind={adding} lang={lang} onClose={() => setAdding(null)} />}
 

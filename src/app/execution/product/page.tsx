@@ -75,18 +75,18 @@ export default async function CreateProductPage({
         disabledReason={blocked}
       />
 
+      <ProductBulkPanel
+        lang={lang}
+        disabled={products.readiness !== "ok"}
+        disabledReason={blocked}
+      />
+
       <ProductFilters
         filter={filter}
         lang={lang}
         categories={products.lookups.categories}
         divisions={products.lookups.divisions}
         exportHref={`/execution/product/export${query ? `?${query}` : ""}`}
-      />
-
-      <ProductBulkPanel
-        lang={lang}
-        disabled={products.readiness !== "ok"}
-        disabledReason={blocked}
       />
 
       <ProductTable rows={filteredRows} lang={lang} />
