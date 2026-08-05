@@ -98,16 +98,32 @@ export function ProductBulkPanel({
             </a>
 
             {/* File picker and the button that acts on it sit together on the
-                right, so the thing you press is next to the thing you picked. */}
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-              <input
-                name="file"
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => inspect(e.target.files?.[0])}
-                className="text-xs"
-                style={{ color: "var(--muted-foreground)" }}
-              />
+                right, so the thing you press is next to the thing you picked.
+                The native input is replaced by a label because the browser's
+                own control cannot be styled and reads as page furniture
+                rather than something to press. */}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+              <label
+                className="cursor-pointer inline-flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border max-w-[16rem]"
+                style={{
+                  backgroundColor: "var(--muted)",
+                  borderColor: "var(--border)",
+                  color: "var(--foreground)",
+                }}
+              >
+                <input
+                  name="file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => inspect(e.target.files?.[0])}
+                  className="sr-only"
+                />
+                <span>⤒</span>
+                <span className="truncate">
+                  {fileName ?? (th ? "เลือกไฟล์ CSV" : "Choose CSV file")}
+                </span>
+              </label>
+
               <ImportButton
                 lang={lang}
                 count={preview?.length ?? 0}
@@ -117,9 +133,12 @@ export function ProductBulkPanel({
             </div>
           </div>
 
-          {disabled && disabledReason && (
+          {/* The reason the button is off has to be on the page, not in a
+              title attribute: a tooltip needs a mouse, and the person most
+              likely to be stuck here is on a phone. */}
+          {importReason && (
             <p className="text-xs text-right" style={{ color: "#b45309" }}>
-              {disabledReason}
+              {importReason}
             </p>
           )}
 
