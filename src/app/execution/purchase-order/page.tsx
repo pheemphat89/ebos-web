@@ -79,28 +79,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     >
       <DataNotice readiness={orders.readiness} message={orders.message} lang={lang} />
 
-      <details
-        className="rounded-xl border"
-        style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
+      <div
+        className="w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
+        style={{ backgroundColor: "var(--primary)", color: "white", opacity: blocked ? 0.5 : 1 }}
       >
-        <summary className="cursor-pointer px-4 sm:px-5 py-3.5 font-semibold text-sm" style={{ color: "var(--foreground)" }}>
-          {th ? "+ สร้างใบสั่งซื้อใหม่" : "+ New purchase order"}
-        </summary>
-        <div className="px-4 sm:px-5 pb-5 pt-1 border-t" style={{ borderColor: "var(--border)" }}>
-          <p className="text-xs mb-4" style={{ color: "var(--muted-foreground)" }}>
-            {th
-              ? "ออกใบสั่งซื้อได้จากหน้านี้ หรือจากรายงาน PSI ซึ่งจะสร้างใบสถานะร่างตามสัปดาห์ที่วางแผนไว้และเชื่อมกลับไปยังแผนนั้น ทั้งสองทางมาอยู่ในตารางด้านบนเหมือนกัน"
-              : "Orders can be raised here, or from the PSI report — which creates them as drafts dated to the week the goods are wanted and links them back to the plan behind them. Both land in the table above."}
-          </p>
-          <PurchaseOrderForm
-            lang={lang}
-            suppliers={orders.suppliers}
-            products={orders.products}
-            disabled={blocked}
-            disabledReason={reason}
-          />
-        </div>
-      </details>
+        <span>+</span>
+        <span>{th ? "ใบสั่งซื้อใหม่" : "New purchase order"}</span>
+      </div>
+
+      <div id="po-form" className="mt-6 scroll-mt-6">
+        <PurchaseOrderForm
+          lang={lang}
+          suppliers={orders.suppliers}
+          products={orders.products}
+          disabled={blocked}
+          disabledReason={reason}
+        />
+      </div>
 
       <PurchaseFilters
         filter={filter}

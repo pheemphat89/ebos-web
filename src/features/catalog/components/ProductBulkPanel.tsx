@@ -69,30 +69,34 @@ export function ProductBulkPanel({
         <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
           {th ? "นำเข้าหลายรายการ (CSV)" : "Bulk import from CSV"}
         </h3>
-        <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--muted-foreground)" }}>
+        <p className="text-xs mt-0.5 mb-4" style={{ color: "var(--muted-foreground)" }}>
           {th
             ? "ไฟล์ต้นแบบสร้างจากรายการแอตทริบิวต์จริง เพิ่มฟิลด์เมื่อใด ไฟล์ต้นแบบเปลี่ยนตามทันที"
             : "The template is generated from the live attribute list — add a field and the template follows."}
         </p>
 
-        <a
-          href="/execution/product/template"
-          download
-          className="inline-block text-xs font-medium px-3 py-1.5 rounded-lg mb-3"
-          style={{ backgroundColor: "#eff6ff", color: "var(--primary)" }}
-        >
-          {th ? "⤓ ดาวน์โหลดไฟล์ต้นแบบ" : "⤓ Download template"}
-        </a>
-
         <form action={formAction} className="space-y-3">
-          <input
-            name="file"
-            type="file"
-            accept=".csv,text/csv"
-            onChange={(e) => inspect(e.target.files?.[0])}
-            className="block w-full text-xs"
-            style={{ color: "var(--muted-foreground)" }}
-          />
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <a
+              href="/execution/product/template"
+              download
+              className="inline-block text-xs font-medium px-3 py-1.5 rounded-lg"
+              style={{ backgroundColor: "#eff6ff", color: "var(--primary)" }}
+            >
+              {th ? "⤓ ดาวน์โหลดไฟล์ต้นแบบ" : "⤓ Download template"}
+            </a>
+
+            <div className="flex-1 flex items-center justify-end">
+              <input
+                name="file"
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => inspect(e.target.files?.[0])}
+                className="text-xs max-w-xs"
+                style={{ color: "var(--muted-foreground)" }}
+              />
+            </div>
+          </div>
 
           {clientError && (
             <p className="rounded-lg px-3 py-2 text-xs" style={{ backgroundColor: "#fee2e2", color: "#b91c1c" }}>
