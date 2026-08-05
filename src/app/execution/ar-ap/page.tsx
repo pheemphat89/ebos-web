@@ -81,14 +81,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
 
       <LedgerSummary book={book} lang={lang} />
 
-      <div className="text-center py-4">
-        <span
-          className="inline-block text-sm font-medium"
-          style={{ color: "var(--primary)", opacity: blocked ? 0.5 : 1 }}
-        >
-          <span>+ </span>
-          <span>{th ? "ลูกหนี้/เจ้าหนี้ใหม่" : "New AR/AP entry"}</span>
-        </span>
+      <div
+        className="w-full py-3 px-4 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2"
+        style={{
+          backgroundColor: "var(--card)",
+          borderColor: "var(--border)",
+          color: "var(--primary)",
+          opacity: blocked ? 0.5 : 1,
+          pointerEvents: blocked ? "none" : "auto",
+        }}
+      >
+        <span>+</span>
+        <span>{th ? "ลูกหนี้/เจ้าหนี้ใหม่" : "New AR/AP entry"}</span>
       </div>
 
       <UnbilledPanel
