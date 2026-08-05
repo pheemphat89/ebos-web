@@ -18,6 +18,8 @@ function one(params: Search, key: string): string | undefined {
   return single && single !== "" && single !== "all" ? single : undefined;
 }
 
+const ITEMS_PER_PAGE = 20;
+
 export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
 
@@ -29,6 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     to: one(params, "to"),
     search: one(params, "search"),
   };
+
+  const rawPage = one(params, "page");
+  const page = rawPage ? Math.max(1, Number(rawPage)) : 1;
 
   const [lang, role, book] = await Promise.all([
     getLang(),
@@ -45,6 +50,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const query = new URLSearchParams(
     Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))
   ).toString();
+
+  // Pagination
+  const start = (page - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  const paginatedRows = book.rows.slice(start, end);
+  const hasNextPage = end < book.rows.length;
+  const hasPrevPage = page > 1;
+
+  const filterParams = new URLSearchParams(
+    Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))
+  );
+  const nextPageUrl = new URLSearchParams(filterParams);
+  nextPageUrl.set("page", String(page + 1));
+  const prevPageUrl = new URLSearchParams(filterParams);
+  if (page > 2) prevPageUrl.set("page", String(page - 1));
 
   return (
     <AppShell
@@ -74,13 +94,43 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         exportHref={`/execution/ar-ap/export${query ? `?${query}` : ""}`}
       />
 
-      <LedgerTable
-        rows={book.rows}
-        lang={lang}
-        today={book.today}
-        disabled={blocked}
-        disabledReason={reason}
-      />
+      <div>
+        <LedgerTable
+          rows={paginatedRows}
+          lang={lang}
+          today={book.today}
+          disabled={blocked}
+          disabledReason={reason}
+        />
+
+        {(hasNextPage || hasPrevPage) && (
+          <div className="flex items-center justify-between gap-3 mt-3 text-xs" style={{ color: "var(--muted-foreground)" }}>
+            <span>
+              {th ? `รายการ ${start + 1}–${end} จาก ${book.rows.length}` : `Items ${start + 1}–${end} of ${book.rows.length}`}
+            </span>
+            <div className="flex gap-2">
+              {hasPrevPage && (
+                <a
+                  href={`/execution/ar-ap?${prevPageUrl}`}
+                  className="px-3 py-1.5 rounded-lg border text-xs font-medium"
+                  style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                >
+                  {th ? "← ก่อนหน้า" : "← Previous"}
+                </a>
+              )}
+              {hasNextPage && (
+                <a
+                  href={`/execution/ar-ap?${nextPageUrl}`}
+                  className="px-3 py-1.5 rounded-lg border text-xs font-medium"
+                  style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                >
+                  {th ? "ถัดไป →" : "Next →"}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
       <p className="text-xs" style={{ color: "var(--muted-foreground)" }}>
         {th

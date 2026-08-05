@@ -17,6 +17,8 @@ function one(params: Search, key: string): string | undefined {
   return single && single !== "" && single !== "all" ? single : undefined;
 }
 
+const ITEMS_PER_PAGE = 20;
+
 export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
 
@@ -29,6 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     receiveStatus: one(params, "receiveStatus"),
     search: one(params, "search"),
   };
+
+  const rawPage = one(params, "page");
+  const page = rawPage ? Math.max(1, Number(rawPage)) : 1;
 
   const [lang, role, orders] = await Promise.all([
     getLang(),
@@ -45,6 +50,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const query = new URLSearchParams(
     Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))
   ).toString();
+
+  // Pagination
+  const start = (page - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  const paginatedRows = orders.rows.slice(start, end);
+  const hasNextPage = end < orders.rows.length;
+  const hasPrevPage = page > 1;
+
+  const filterParams = new URLSearchParams(
+    Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))
+  );
+  const nextPageUrl = new URLSearchParams(filterParams);
+  nextPageUrl.set("page", String(page + 1));
+  const prevPageUrl = new URLSearchParams(filterParams);
+  if (page > 2) prevPageUrl.set("page", String(page - 1));
 
   return (
     <AppShell
@@ -90,25 +110,55 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         exportHref={`/execution/purchase-order/export${query ? `?${query}` : ""}`}
       />
 
-      <PurchaseOrderTable
-        orders={orders.rows}
-        suppliers={orders.suppliers}
-        products={orders.products}
-        totalExVat={orders.totalExVat}
-        openCount={orders.openCount}
-        varianceCount={orders.varianceCount}
-        lang={lang}
-        disabled={blocked}
-        disabledReason={reason}
-        extrasReady={orders.extrasReady}
-        extrasReason={
-          orders.extrasMessage
-            ? th
-              ? "ยังไม่มีตารางคืนสินค้าและความคิดเห็น — รัน schema-05-purchasing.sql ก่อน"
-              : "The returns and comments tables do not exist yet — run schema-05-purchasing.sql first."
-            : undefined
-        }
-      />
+      <div>
+        <PurchaseOrderTable
+          orders={paginatedRows}
+          suppliers={orders.suppliers}
+          products={orders.products}
+          totalExVat={orders.totalExVat}
+          openCount={orders.openCount}
+          varianceCount={orders.varianceCount}
+          lang={lang}
+          disabled={blocked}
+          disabledReason={reason}
+          extrasReady={orders.extrasReady}
+          extrasReason={
+            orders.extrasMessage
+              ? th
+                ? "ยังไม่มีตารางคืนสินค้าและความคิดเห็น — รัน schema-05-purchasing.sql ก่อน"
+                : "The returns and comments tables do not exist yet — run schema-05-purchasing.sql first."
+              : undefined
+          }
+        />
+
+        {(hasNextPage || hasPrevPage) && (
+          <div className="flex items-center justify-between gap-3 mt-3 text-xs" style={{ color: "var(--muted-foreground)" }}>
+            <span>
+              {th ? `รายการ ${start + 1}–${end} จาก ${orders.rows.length}` : `Items ${start + 1}–${end} of ${orders.rows.length}`}
+            </span>
+            <div className="flex gap-2">
+              {hasPrevPage && (
+                <a
+                  href={`/execution/purchase-order?${prevPageUrl}`}
+                  className="px-3 py-1.5 rounded-lg border text-xs font-medium"
+                  style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                >
+                  {th ? "← ก่อนหน้า" : "← Previous"}
+                </a>
+              )}
+              {hasNextPage && (
+                <a
+                  href={`/execution/purchase-order?${nextPageUrl}`}
+                  className="px-3 py-1.5 rounded-lg border text-xs font-medium"
+                  style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                >
+                  {th ? "ถัดไป →" : "Next →"}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </AppShell>
   );
 }
