@@ -57,6 +57,17 @@ export function SalesBulkPanel({
     });
   };
 
+  // Two different reasons the button can be off, and they need different
+  // actions from the user: fix the database, or pick a file. One generic
+  // "disabled" tells them neither.
+  const importReason = disabled
+    ? disabledReason
+    : rowCount === null
+      ? th
+        ? "เลือกไฟล์ CSV ก่อน"
+        : "Choose a CSV file first."
+      : undefined;
+
   return (
     <section
       className="rounded-xl border p-5"
@@ -72,7 +83,7 @@ export function SalesBulkPanel({
       </p>
 
       <form action={formAction} className="space-y-3">
-        <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex flex-wrap items-center gap-3 mb-3">
           <a
             href="/execution/sales/template"
             download
@@ -82,17 +93,31 @@ export function SalesBulkPanel({
             {th ? "⤓ ดาวน์โหลดไฟล์ต้นแบบ" : "⤓ Download template"}
           </a>
 
-          <div className="flex-1 flex items-center justify-end">
+          {/* File picker and the button that acts on it sit together on the
+              right, so the thing you press is next to the thing you picked. */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             <input
               name="file"
               type="file"
               accept=".csv,text/csv"
               onChange={(e) => inspect(e.target.files?.[0])}
-              className="text-xs max-w-xs"
+              className="text-xs"
               style={{ color: "var(--muted-foreground)" }}
+            />
+            <ImportButton
+              lang={lang}
+              count={orderCount ?? 0}
+              disabled={disabled || rowCount === null}
+              reason={importReason}
             />
           </div>
         </div>
+
+        {disabled && disabledReason && (
+          <p className="text-xs text-right" style={{ color: "#b45309" }}>
+            {disabledReason}
+          </p>
+        )}
 
         {clientError && (
           <p className="rounded-lg px-3 py-2 text-xs" style={{ backgroundColor: "#fee2e2", color: "#b91c1c" }}>
@@ -129,23 +154,6 @@ export function SalesBulkPanel({
           </p>
         )}
 
-        <ImportButton
-          lang={lang}
-          count={orderCount ?? 0}
-          disabled={disabled || rowCount === null}
-          // Two different reasons the button can be off, and they need
-          // different actions from the user: fix the database, or pick a
-          // file. One generic "disabled" tells them neither.
-          reason={
-            disabled
-              ? disabledReason
-              : rowCount === null
-                ? th
-                  ? "เลือกไฟล์ CSV ก่อน"
-                  : "Choose a CSV file first."
-                : undefined
-          }
-        />
       </form>
     </section>
   );
@@ -165,27 +173,20 @@ function ImportButton({
   const { pending } = useFormStatus();
   const th = lang === "th";
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <button
-        type="submit"
-        disabled={pending || disabled}
-        title={reason}
-        className="px-4 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{ backgroundColor: "var(--primary)" }}
-      >
-        {pending
-          ? th
-            ? "กำลังนำเข้า…"
-            : "Importing…"
-          : th
-            ? `นำเข้า ${count} ออเดอร์`
-            : `Import ${count} order${count === 1 ? "" : "s"}`}
-      </button>
-      {disabled && reason && (
-        <span className="text-xs" style={{ color: "#b45309" }}>
-          {reason}
-        </span>
-      )}
-    </div>
+    <button
+      type="submit"
+      disabled={pending || disabled}
+      title={reason}
+      className="px-4 py-2 rounded-lg text-sm font-semibold text-white whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+      style={{ backgroundColor: "var(--primary)" }}
+    >
+      {pending
+        ? th
+          ? "กำลังนำเข้า…"
+          : "Importing…"
+        : th
+          ? `นำเข้า ${count} ออเดอร์`
+          : `Import ${count} order${count === 1 ? "" : "s"}`}
+    </button>
   );
 }
