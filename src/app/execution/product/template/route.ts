@@ -1,34 +1,22 @@
 import { buildCsv } from "@/lib/csv";
-import { PRODUCT_ATTRS } from "@/features/product/types/product";
+import { PRODUCT_ATTRS } from "@/features/catalog/types/product-attrs";
 
 /**
  * GET /execution/product/template
  *
- * Generated from PRODUCT_ATTRS rather than hand-written, which is what
- * satisfies "template should follow the attributes, and update when they
- * do" — adding a field to the definition changes this file's output with
- * no edit here.
+ * Built from PRODUCT_ATTRS rather than hand-written, so the template
+ * cannot fall behind the attribute list — adding a field there changes
+ * this download with no edit here.
  *
- * Two rows: a header row of keys, then one example showing the expected
- * format of each type.
+ * The single example row is a real product from the seed, which means a
+ * user can upload the template unchanged and get a valid (if duplicate)
+ * import rather than a wall of type errors.
  */
 export function GET(): Response {
-  const headers = PRODUCT_ATTRS.map((a) => a.key);
-
-  const example = PRODUCT_ATTRS.map((a) => {
-    switch (a.kind) {
-      case "number":
-        return a.key === "rrp_price" ? "350.00" : "210.00";
-      case "date":
-        return a.key === "exp" ? "2027-02-01" : "2026-08-01";
-      case "select":
-        return a.options?.[0] ?? "";
-      default:
-        return a.placeholder ?? `Example ${a.labelEn.toLowerCase()}`;
-    }
-  });
-
-  const csv = buildCsv(headers, [example]);
+  const csv = buildCsv(
+    PRODUCT_ATTRS.map((a) => a.key),
+    [PRODUCT_ATTRS.map((a) => a.example)]
+  );
 
   return new Response(csv, {
     headers: {

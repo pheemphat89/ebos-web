@@ -1,22 +1,22 @@
 import { AppShell } from "@/components/layouts/AppShell";
-import { ProductForm } from "@/features/product/components/ProductForm";
-import { ProductBulkPanel } from "@/features/product/components/ProductBulkPanel";
+import { DataNotice } from "@/components/shared/DataNotice";
+import { ProductForm } from "@/features/catalog/components/ProductForm";
+import { ProductTable } from "@/features/catalog/components/ProductTable";
+import { ProductBulkPanel } from "@/features/catalog/components/ProductBulkPanel";
+import { getProducts } from "@/features/catalog/services/catalog.service";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { readinessReason } from "@/lib/readiness";
 import { requireGroup } from "@/lib/session";
 
-/**
- * Categories offered in the export filter.
- *
- * Hardcoded for now and marked as such: with no products table there is
- * nothing to derive them from. Once the table exists this becomes a
- * `select distinct category` and the constant goes away.
- */
-const SAMPLE_CATEGORIES = ["Beverage", "Bakery", "Packaging", "Merchandise"] as const;
-
 export default async function CreateProductPage() {
-  const [lang, role] = await Promise.all([getLang(), requireGroup("execution")]);
+  const [lang, role, products] = await Promise.all([
+    getLang(),
+    requireGroup("execution"),
+    getProducts(),
+  ]);
   const th = lang === "th";
+  const blocked = readinessReason(products.readiness, lang);
 
   return (
     <AppShell
@@ -25,8 +25,27 @@ export default async function CreateProductPage() {
       lang={lang}
       role={role}
     >
-      <ProductForm lang={lang} />
-      <ProductBulkPanel lang={lang} categories={SAMPLE_CATEGORIES} />
+      <DataNotice readiness={products.readiness} message={products.message} lang={lang} />
+
+      <ProductForm
+        lang={lang}
+        categories={products.lookups.categories}
+        divisions={products.lookups.divisions}
+        units={products.lookups.units}
+        suppliers={products.lookups.suppliers}
+        branches={products.lookups.branches}
+        disabled={products.readiness !== "ok"}
+        disabledReason={blocked}
+      />
+
+      <ProductBulkPanel
+        lang={lang}
+        categories={products.lookups.categories}
+        disabled={products.readiness !== "ok"}
+        disabledReason={blocked}
+      />
+
+      <ProductTable rows={products.rows} lang={lang} />
     </AppShell>
   );
 }
