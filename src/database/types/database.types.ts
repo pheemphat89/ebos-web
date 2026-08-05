@@ -102,6 +102,13 @@ export type CostCenterRow = {
   sort_order: number;
   created_at: string;
   kind: CostCenterKind;
+  /**
+   * schema-06-pnl.sql. Optional because a database that has only had
+   * schema-01 applied returns rows without the column at all, and the P&L
+   * falls back to a code-based default rather than refusing to render.
+   * See features/pnl/types/pnl-groups.ts.
+   */
+  pnl_group?: string | null;
 };
 
 export type ProductRow = {
@@ -288,6 +295,75 @@ export type AppSettingRow = {
   updated_at: string;
 }
 
+/** schema-04-psi.sql. Cover is measured in weeks of sales, not units. */
+export type PsiCategorySettingRow = {
+  category_id: string;
+  min_cover_weeks: Num;
+  target_cover_weeks: Num;
+  over_cover_weeks: Num;
+  exp_alert_days: number;
+  updated_at: string;
+}
+
+/**
+ * A hand-keyed week of intent. Rows exist only for weeks somebody has
+ * touched, so a missing row means "not planned" — which the report shows
+ * differently from a planned zero.
+ */
+export type PsiPlanWeekRow = {
+  id: string;
+  product_id: string;
+  /** Always a Monday; the database enforces it. */
+  week_start: string;
+  planned_purchase: Num;
+  planned_sale: Num;
+  /** Set once the planned purchase has been turned into a PO draft. */
+  purchase_order_id: string | null;
+  note: string | null;
+  updated_at: string;
+}
+
+/** schema-05-purchasing.sql. */
+export type PurchaseReturnReason =
+  | "damaged"
+  | "wrong_item"
+  | "quality"
+  | "expired"
+  | "over_delivery"
+  | "other";
+
+export type PurchaseReturnStatus = "raised" | "sent" | "credited" | "rejected";
+
+/**
+ * Goods sent back. Never reduces the line's quantity_received — what
+ * arrived, arrived; this is the second event that nets it out again.
+ */
+export type PurchaseReturnRow = {
+  id: string;
+  return_no: string;
+  purchase_order_id: string;
+  purchase_order_line_id: string;
+  product_id: string;
+  quantity: Num;
+  unit_cost_exvat: Num;
+  reason: PurchaseReturnReason;
+  note: string | null;
+  return_date: string;
+  status: PurchaseReturnStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Append-only. author_email is a snapshot, not a live lookup. */
+export type PurchaseOrderCommentRow = {
+  id: string;
+  purchase_order_id: string;
+  body: string;
+  author_id: string | null;
+  author_email: string | null;
+  created_at: string;
+}
+
 export type UserRoleRow = {
   user_id: string;
   role: "staff" | "manager" | "owner";
@@ -315,6 +391,10 @@ export type Database = {
       ledger_entries: Table<LedgerEntryRow>;
       plan_lines: Table<PlanLineRow>;
       app_settings: Table<AppSettingRow>;
+      psi_category_settings: Table<PsiCategorySettingRow>;
+      psi_plan_weeks: Table<PsiPlanWeekRow>;
+      purchase_returns: Table<PurchaseReturnRow>;
+      purchase_order_comments: Table<PurchaseOrderCommentRow>;
       user_roles: Table<UserRoleRow>;
     };
     Views: Record<string, { Row: Record<string, unknown>; Relationships: [] }>;

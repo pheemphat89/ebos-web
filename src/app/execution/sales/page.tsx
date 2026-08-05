@@ -76,6 +76,7 @@ export default async function SalesPage({
         orders={orders.rows}
         totalIncVat={orders.totalIncVat}
         unitCount={orders.unitCount}
+        revenueOrderCount={orders.revenueOrderCount}
         lang={lang}
       />
 

@@ -24,15 +24,18 @@ export function SalesOrderTable({
   orders,
   totalIncVat,
   unitCount,
+  revenueOrderCount,
   lang,
 }: {
   orders: SalesOrderView[];
   totalIncVat: number;
   unitCount: number;
+  revenueOrderCount: number;
   lang: Lang;
 }) {
   const th = lang === "th";
   const shown = orders.slice(0, PAGE_SIZE);
+  const excluded = orders.length - revenueOrderCount;
 
   return (
     <div
@@ -46,11 +49,28 @@ export function SalesOrderTable({
         <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
           {th ? "รายการขาย" : "Sales records"}
         </h3>
+        {/*
+          The total counts neither cancelled nor returned orders, and says
+          so. Without that line the header and the P&L differ by exactly
+          the excluded documents, which reads as a fault in one of them.
+        */}
         <div className="text-xs" style={{ color: "var(--muted-foreground)" }}>
           {formatNumber(orders.length)} {th ? "ออเดอร์" : "orders"} · {formatNumber(unitCount)}{" "}
           {th ? "ชิ้น" : "units"} ·{" "}
           <strong style={{ color: "var(--foreground)" }}>{formatTHB(totalIncVat)}</strong>{" "}
           {th ? "รวม VAT" : "inc-VAT"}
+          {excluded > 0 && (
+            <span
+              title={
+                th
+                  ? "ยอดรวมไม่นับใบที่ยกเลิกและใบที่คืนสินค้า เช่นเดียวกับรายงาน P&L"
+                  : "The total excludes cancelled and returned orders, exactly as the P&L does"
+              }
+            >
+              {" "}
+              ({th ? `ไม่รวม ${formatNumber(excluded)} ใบยกเลิก/คืน` : `${formatNumber(excluded)} cancelled or returned, not counted`})
+            </span>
+          )}
         </div>
       </div>
 

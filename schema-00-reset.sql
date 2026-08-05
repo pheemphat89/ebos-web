@@ -24,6 +24,16 @@
 -- schema-01-core.sql collides with them EXCEPT the seven names marked
 -- below, which the new schema also uses; those must go either way.
 
+-- Tables added after schema-01 (schema-04-psi.sql, schema-05-purchasing.sql).
+-- Dropped first because they reference products and purchase_orders below.
+-- Note that dropping a referenced table with `cascade` removes only the
+-- foreign key, not the table holding it — so without these lines a reset
+-- would leave them behind with their links quietly severed.
+drop table if exists public.purchase_order_comments cascade;
+drop table if exists public.purchase_returns cascade;
+drop table if exists public.psi_plan_weeks cascade;
+drop table if exists public.psi_category_settings cascade;
+
 -- Names the new schema reuses — these must be dropped for schema-01 to run.
 drop table if exists public.sales_order_lines cascade;
 drop table if exists public.sales_orders cascade;

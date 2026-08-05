@@ -122,11 +122,24 @@ export interface SalesFilter {
   search?: string;
 }
 
+/**
+ * Whether an order contributes to revenue.
+ *
+ * The single definition every total on this screen uses, and the same one
+ * the P&L applies. See src/features/pnl/services/pnl.service.ts.
+ */
+export function countsAsRevenue(order: { status: SalesOrderStatus }): boolean {
+  return order.status !== "cancelled" && order.status !== "returned";
+}
+
 export interface SalesOrderList {
   rows: SalesOrderView[];
   /** Totals for the filtered set, not the page. */
   totalIncVat: number;
+  /** Every order matching the filter, including cancelled and returned. */
   orderCount: number;
+  /** Only the orders behind `totalIncVat`. */
+  revenueOrderCount: number;
   unitCount: number;
   readiness: DataReadiness;
   message: string | null;
@@ -196,13 +209,22 @@ export async function getSalesOrders(filter: SalesFilter = {}): Promise<SalesOrd
 
   return {
     rows,
-    // Cancelled orders are listed but never counted — the row is a record
-    // that something did not happen, and adding it to revenue says it did.
-    totalIncVat: rows
-      .filter((o) => o.status !== "cancelled")
-      .reduce((sum, o) => sum + (o.grand_total_incvat ?? 0), 0),
+    /**
+     * Cancelled AND returned orders are listed but never counted.
+     *
+     * A cancelled order is a record that something did not happen. A
+     * returned one is a sale that was reversed — the goods came back and
+     * the money went with them — so it is not revenue either.
+     *
+     * Excluding only cancelled, as this did, put every returned order in
+     * the header total while the P&L and every report left it out. The
+     * two figures then differed by exactly the returned orders, which
+     * looks like a rounding fault and is not one.
+     */
+    totalIncVat: rows.filter(countsAsRevenue).reduce((sum, o) => sum + (o.grand_total_incvat ?? 0), 0),
     orderCount: rows.length,
-    unitCount: rows.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + o.units, 0),
+    revenueOrderCount: rows.filter(countsAsRevenue).length,
+    unitCount: rows.filter(countsAsRevenue).reduce((sum, o) => sum + o.units, 0),
     readiness: state.readiness,
     message: state.message,
   };

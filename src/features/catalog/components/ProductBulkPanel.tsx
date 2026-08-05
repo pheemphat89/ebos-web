@@ -6,7 +6,6 @@ import { parseCsv } from "@/lib/csv";
 import { PRODUCT_ATTRS, requiredProductAttrs } from "../types/product-attrs";
 import { importProductsAction } from "../actions/catalog.actions";
 import { idleImport } from "../actions/state";
-import type { LookupRow } from "@/database/types/database.types";
 import type { Lang } from "@/lib/i18n";
 
 /**
@@ -20,12 +19,10 @@ import type { Lang } from "@/lib/i18n";
  */
 export function ProductBulkPanel({
   lang,
-  categories,
   disabled,
   disabledReason,
 }: {
   lang: Lang;
-  categories: LookupRow[];
   disabled?: boolean;
   disabledReason?: string;
 }) {
@@ -35,7 +32,6 @@ export function ProductBulkPanel({
   const [preview, setPreview] = useState<Record<string, string>[] | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [category, setCategory] = useState("");
 
   const inspect = (file: File | undefined) => {
     setPreview(null);
@@ -66,8 +62,7 @@ export function ProductBulkPanel({
   const previewCols = PRODUCT_ATTRS.slice(0, 6);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <section
+    <section
         className="rounded-xl border p-5"
         style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
       >
@@ -178,64 +173,6 @@ export function ProductBulkPanel({
           />
         </form>
       </section>
-
-      <section
-        className="rounded-xl border p-5"
-        style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
-      >
-        <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
-          {th ? "ส่งออกสินค้า" : "Export products"}
-        </h3>
-        <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--muted-foreground)" }}>
-          {th
-            ? "คอลัมน์ตรงกับไฟล์ต้นแบบ ส่งออก แก้ไข แล้วอัปโหลดกลับได้เลย"
-            : "Columns match the template, so you can export, edit and upload it straight back."}
-        </p>
-
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-[12rem] flex-1">
-            <label
-              htmlFor="export-category"
-              className="block text-xs mb-1 font-medium"
-              style={{ color: "var(--muted-foreground)" }}
-            >
-              {th ? "หมวดหมู่" : "Category"}
-            </label>
-            <select
-              id="export-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border text-sm"
-              style={{
-                backgroundColor: "var(--muted)",
-                borderColor: "var(--border)",
-                color: "var(--foreground)",
-              }}
-            >
-              <option value="">{th ? "ทุกหมวดหมู่" : "All categories"}</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.code}>
-                  {c.code} — {th ? c.name_th : c.name_en}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <a
-            href={`/execution/product/export${category ? `?category=${encodeURIComponent(category)}` : ""}`}
-            download
-            className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={
-              disabled
-                ? { backgroundColor: "var(--muted)", color: "var(--muted-foreground)", pointerEvents: "none", opacity: 0.5 }
-                : { backgroundColor: "#eff6ff", color: "var(--primary)" }
-            }
-          >
-            {th ? "⤓ ส่งออก CSV" : "⤓ Export CSV"}
-          </a>
-        </div>
-      </section>
-    </div>
   );
 }
 
