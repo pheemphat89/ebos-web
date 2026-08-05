@@ -79,12 +79,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     >
       <DataNotice readiness={orders.readiness} message={orders.message} lang={lang} />
 
-      <div
-        className="w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
-        style={{ backgroundColor: "var(--primary)", color: "white", opacity: blocked ? 0.5 : 1 }}
-      >
-        <span>+</span>
-        <span>{th ? "ใบสั่งซื้อใหม่" : "New purchase order"}</span>
+      <div className="text-center py-4">
+        <span
+          className="inline-block text-sm font-medium"
+          style={{ color: "var(--primary)", opacity: blocked ? 0.5 : 1 }}
+        >
+          <span>+ </span>
+          <span>{th ? "ใบสั่งซื้อใหม่" : "New purchase order"}</span>
+        </span>
       </div>
 
       <div id="po-form" className="mt-6 scroll-mt-6">
