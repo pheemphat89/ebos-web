@@ -4,6 +4,13 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/share
 import { DataNotice } from "@/components/shared/DataNotice";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StatCard } from "@/components/shared/StatCard";
+import {
+  CrossSellTable,
+  RetentionPanel,
+  UpSellTable,
+} from "@/features/analysis/components/BehaviourTables";
+import { FindingList } from "@/features/analysis/components/FindingList";
+import { GpBridgeBar } from "@/features/analysis/components/GpBridgeBar";
 import { MixTable } from "@/features/analysis/components/MixTable";
 import { PeriodPicker } from "@/features/analysis/components/PeriodPicker";
 import { TrendChart } from "@/features/analysis/components/TrendChart";
@@ -91,6 +98,21 @@ export default async function AnalysisPage({ searchParams }: { searchParams: Pro
         />
       ) : (
         <>
+          {/* ---- What this period is telling you ---------------------- */}
+          {/* Above the tiles on purpose: the tiles are the evidence, this
+              is the part somebody can act on before the meeting starts. */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{th ? "สิ่งที่ตัวเลขกำลังบอก" : "What the numbers are saying"}</CardTitle>
+              <CardDescription>
+                {th
+                  ? "เรียงตามจำนวนเงินที่เกี่ยวข้อง ทุกข้อคำนวณจากตัวเลขในหน้านี้ และแสดงหลักฐานกำกับให้ตรวจย้อนได้"
+                  : "Ranked by the baht at stake. Every line is worked out from the figures on this page and carries its own evidence, so it can be checked rather than believed"}
+              </CardDescription>
+            </CardHeader>
+            <FindingList findings={report.findings} lang={lang} />
+          </Card>
+
           {/* ---- Headline -------------------------------------------- */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <StatCard
@@ -160,6 +182,61 @@ export default async function AnalysisPage({ searchParams }: { searchParams: Pro
               </CardDescription>
             </CardHeader>
             <TrendChart points={report.trend} lang={lang} />
+          </Card>
+
+          {/* ---- Why profit moved ------------------------------------- */}
+          {report.bridge && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{th ? "กำไรขั้นต้นเปลี่ยนเพราะอะไร" : "Why gross profit moved"}</CardTitle>
+                <CardDescription>
+                  {th
+                    ? "ขายได้น้อยลง ขายถูกลง และซื้อแพงขึ้น เป็นคนละปัญหาที่ต้องแก้คนละแบบ — และแยกจากกันไม่ได้เลยถ้าดูแค่ตัวเลขรวม"
+                    : "Selling less, selling cheaper and buying dearer are three different problems with three different fixes, and the headline cannot tell them apart"}
+                </CardDescription>
+              </CardHeader>
+              <GpBridgeBar bridge={report.bridge} lang={lang} />
+            </Card>
+          )}
+
+          {/* ---- Cross-sell and up-sell ------------------------------- */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>{th ? "ขายพ่วง (Cross-sell)" : "Cross-sell"}</CardTitle>
+                <CardDescription>
+                  {th
+                    ? "เรียงตาม lift ไม่ใช่ตามความถี่ — ถ้าเรียงตามความถี่จะได้แค่สินค้าขายดีจับคู่กับทุกอย่าง"
+                    : "Ranked by lift, not by how often — ranking by frequency just finds the bestseller and pairs it with everything"}
+                </CardDescription>
+              </CardHeader>
+              <CrossSellTable pairs={report.crossSell} minBoth={report.crossSellMinBoth} lang={lang} />
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{th ? "ขายรุ่นที่ดีกว่า (Up-sell)" : "Up-sell"}</CardTitle>
+                <CardDescription>
+                  {th
+                    ? "สินค้าในหมวดเดียวกันที่ทำกำไรต่อหน่วยได้มากกว่าตัวที่ลูกค้าซื้อไปจริง"
+                    : "Same-category products that earn more per unit than the one the customer actually took"}
+                </CardDescription>
+              </CardHeader>
+              <UpSellTable steps={report.upSell} lang={lang} />
+            </Card>
+          </div>
+
+          {/* ---- Coming back ------------------------------------------ */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{th ? "การกลับมาซื้อซ้ำ" : "Coming back"}</CardTitle>
+              <CardDescription>
+                {th
+                  ? "วัดตลอดอายุลูกค้า ไม่ใช่เฉพาะช่วงที่เลือก — ไม่อย่างนั้นอัตราซื้อซ้ำจะดีขึ้นทุกครั้งที่ขยายช่วงเวลา"
+                  : "Measured over each customer's whole history, not the selected window — otherwise the repeat rate improves every time somebody widens the dates"}
+              </CardDescription>
+            </CardHeader>
+            <RetentionPanel retention={report.retention} lang={lang} />
           </Card>
 
           {/* ---- Mix -------------------------------------------------- */}

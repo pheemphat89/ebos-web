@@ -6,6 +6,7 @@ import { worst, type DataReadiness } from "@/database/services/query";
 import {
   contributionOf,
   customerKeyOf,
+  deltaOf,
   mixBuilder,
   repeatOf,
   shiftIso,
@@ -15,6 +16,19 @@ import {
   type Totals,
   type TrendPoint,
 } from "../types/analysis-math";
+import {
+  basketPairsOf,
+  gpBridgeOf,
+  retentionOf,
+  upsellStepsOf,
+  type BasketPair,
+  type GpBridge,
+  type LineFact,
+  type Retention,
+  type UpsellStep,
+} from "../types/analysis-behaviour";
+import { findingsOf, type Finding } from "../types/analysis-insights";
+import { formatNumber, formatPercent, formatTHB } from "@/lib/format";
 
 /**
  * The Analysis report: why the numbers moved, not what they are.
@@ -56,6 +70,18 @@ export interface AnalysisReport {
   returningCustomers: number;
   /** Returning as a share of buyers, 0-1. Undefined when nobody bought. */
   repeatRate: number | undefined;
+  /** Lifetime repeat behaviour, and who has stopped coming back. */
+  retention: Retention;
+  /** Products bought together more often than chance. */
+  crossSell: BasketPair[];
+  /** How many co-occurrences a pair needed before it was allowed on the list. */
+  crossSellMinBoth: number;
+  /** Same-category products that earn more per unit than what was bought. */
+  upSell: UpsellStep[];
+  /** Why gross profit moved: volume, price and cost, adding back exactly. */
+  bridge: GpBridge | undefined;
+  /** The read-out: ranked by baht at stake. See analysis-insights.ts. */
+  findings: Finding[];
   /** Orders excluded from every figure above, and why they were. */
   excluded: { cancelled: number; returned: number };
   readiness: DataReadiness;
@@ -126,6 +152,12 @@ export async function getAnalysisReport(
   const productById = new Map(products.rows.map((p) => [p.id, p]));
   const th = lang === "th";
 
+  // One flat list of costed, discount-apportioned lines. The basket and
+  // upsell analyses both need to walk lines by product, category and
+  // customer at once, and rebuilding that shape twice from the order tree
+  // is how the two end up disagreeing about the same sale.
+  const facts: LineFact[] = [];
+
   for (const order of currentOrders) {
     const c = contributionOf(order);
     const channelKey = order.channel || "unknown";
@@ -145,6 +177,25 @@ export async function getAnalysisReport(
 
     for (const { line, revenueExVat, cogsExVat, units } of c.lines) {
       const product = line.product_id ? productById.get(line.product_id) : undefined;
+      const categoryKey = product?.category_code || "—";
+      const categoryLabel = product
+        ? (th ? product.category_name_th : product.category_name_en) || product.category_code
+        : th
+          ? "ไม่พบในแคตตาล็อก"
+          : "Not in catalogue";
+
+      facts.push({
+        orderId: order.id,
+        orderDate: order.order_date,
+        customerKey: customerKeyOf(order),
+        productKey: line.product_id ?? `sku:${line.sku}`,
+        productLabel: line.product_name || line.sku,
+        categoryKey,
+        categoryLabel,
+        units,
+        revenueExVat,
+        cogsExVat,
+      });
 
       byChannel.add({
         key: channelKey,
@@ -160,12 +211,8 @@ export async function getAnalysisReport(
       // its own heading rather than dropped, because a breakdown that
       // quietly omits revenue is worse than one with an ugly row in it.
       byCategory.add({
-        key: product?.category_code || "—",
-        label: product
-          ? (th ? product.category_name_th : product.category_name_en) || product.category_code
-          : th
-            ? "ไม่พบในแคตตาล็อก"
-            : "Not in catalogue",
+        key: categoryKey,
+        label: categoryLabel,
         orderId: order.id,
         revenueExVat,
         cogsExVat,
@@ -198,6 +245,47 @@ export async function getAnalysisReport(
   const costMissing = allProducts.filter((p) => p.cogsExVat === 0 && p.revenueExVat > 0);
   const costed = allProducts.filter((p) => p.cogsExVat > 0);
 
+  // --- Behaviour ------------------------------------------------------
+  const { pairs, minBoth } = basketPairsOf(facts, { minBoth: 3, limit: 8 });
+  const { steps } = upsellStepsOf(facts, { minUnits: 3, limit: 8 });
+
+  /**
+   * Retention reads the whole history, not the window.
+   *
+   * `contributionOf` is applied to every counted order rather than only the
+   * ones on screen, because lifetime value and a customer's usual gap
+   * between orders are lifetime facts. It is the same arithmetic either
+   * way, so the two views cannot disagree about what an order was worth.
+   */
+  const historyOrders = counted.map((o) => {
+    const c = contributionOf(o);
+    return {
+      customerKey: customerKeyOf(o),
+      date: o.order_date,
+      revenueExVat: c.goodsRevenueExVat,
+      label: o.customer_name?.trim() || (th ? "ลูกค้าทั่วไป" : "Walk-in"),
+    };
+  });
+
+  const retention = retentionOf(
+    historyOrders,
+    currentOrders.map((o) => ({
+      customerKey: customerKeyOf(o),
+      revenueExVat: contributionOf(o).goodsRevenueExVat,
+    })),
+    from,
+    today,
+    { lapsedMultiple: 2, limit: 10 }
+  );
+
+  const bridge = gpBridgeOf(prior, current);
+
+  const channels = byChannel.finish(denominator);
+  const customers = byCustomer.finish(denominator).slice(0, 10);
+  const lossMakers = costed
+    .filter((p) => p.grossProfit <= 0)
+    .sort((a, b) => a.grossProfit - b.grossProfit);
+
   return {
     period: { from, to, days },
     previous,
@@ -205,13 +293,35 @@ export async function getAnalysisReport(
     prior,
     granularity,
     trend: trendOf(currentOrders, from, to, granularity, lang),
-    channels: byChannel.finish(denominator),
+    channels,
     categories: byCategory.finish(denominator),
     products: [...costed].sort((a, b) => b.grossProfit - a.grossProfit).slice(0, 10),
-    lossMakers: costed.filter((p) => p.grossProfit <= 0).sort((a, b) => a.grossProfit - b.grossProfit),
+    lossMakers,
     costMissing,
-    customers: byCustomer.finish(denominator).slice(0, 10),
+    customers,
     ...repeatOf(counted, currentOrders, from),
+    retention,
+    crossSell: pairs,
+    crossSellMinBoth: minBoth,
+    upSell: steps,
+    bridge,
+    findings: findingsOf({
+      current,
+      prior,
+      comparable: prior.orders > 0,
+      bridge,
+      channels,
+      customers,
+      lossMakers,
+      costMissing,
+      pairs,
+      upsells: steps,
+      retention,
+      periodDays: days,
+      formatMoney: formatTHB,
+      formatPercent,
+      formatNumber,
+    }),
     excluded: {
       cancelled: all.rows.filter((o) => o.status === "cancelled" && inWindow(o, from, to)).length,
       returned: all.rows.filter((o) => o.status === "returned" && inWindow(o, from, to)).length,
@@ -220,3 +330,6 @@ export async function getAnalysisReport(
     message: state.message,
   };
 }
+
+/** Re-exported so the page can build deltas without reaching past the service. */
+export { deltaOf };
