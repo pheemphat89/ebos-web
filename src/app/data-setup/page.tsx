@@ -1,17 +1,29 @@
 import { AppShell } from "@/components/layouts/AppShell";
-import { ModuleStub } from "@/components/shared/ModuleStub";
+import DataSetupTabs from "@/components/data-setup/DataSetupTabs";
 import { tr } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { requireGroup } from "@/lib/session";
+import { getProducts, getLookups } from "@/features/catalog/services/catalog.service";
+import { fetchAll } from "@/database/services/query";
+import type { SupplierRow } from "@/database/types/database.types";
 
 export default async function Page() {
   const [lang, role] = await Promise.all([getLang(), requireGroup("configuration")]);
+
+  const [{ rows: products }, lookups, suppliers] = await Promise.all([
+    getProducts(),
+    getLookups(),
+    fetchAll<SupplierRow>("suppliers"),
+  ]);
+
   return (
     <AppShell title={tr("dataSetup", lang)} lang={lang} role={role}>
-      <ModuleStub
+      <DataSetupTabs
         lang={lang}
-        needsEn="Data setup will manage products, suppliers, categories and warehouses once the schema is created."
-        needsTh="หน้าตั้งค่าข้อมูลจะใช้จัดการสินค้า ซัพพลายเออร์ หมวดหมู่ และคลังสินค้า เมื่อสร้างสคีมาเรียบร้อยแล้ว"
+        products={products}
+        suppliers={suppliers.rows}
+        categories={lookups.categories}
+        units={lookups.units}
       />
     </AppShell>
   );
