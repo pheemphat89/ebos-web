@@ -14,7 +14,6 @@ import type { NavGroupId } from "./navigation";
  *   Overview                          Yes
  *   Execution       Yes               Yes
  *   Operation       Yes     Yes       Yes
- *   Planning                Yes       Yes
  *   Report                  Yes       Yes
  *   Configuration                     Yes
  *
@@ -22,6 +21,10 @@ import type { NavGroupId } from "./navigation";
  * Manager cannot use Execution (they review and plan; they do not enter
  * transactions), and Staff cannot see Overview (the executive summary is
  * not theirs). Both are taken directly from the specification.
+ *
+ * Budget & Forecast has no row of its own: it carries no data that is not
+ * already the P&L's, so it lives inside Reports rather than as a nav group
+ * with its own line in this table.
  */
 
 export type Role = "staff" | "manager" | "owner";
@@ -38,7 +41,6 @@ const GROUP_ACCESS: Record<NavGroupId, readonly Role[]> = {
   overview: ["owner"],
   execution: ["staff", "owner"],
   operations: ["staff", "manager", "owner"],
-  planning: ["manager", "owner"],
   reports: ["manager", "owner"],
   configuration: ["owner"],
 };

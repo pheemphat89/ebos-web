@@ -17,10 +17,8 @@ export const t: Record<string, Record<Lang, string>> = {
   salesEntry: { en: 'Sales Record', th: 'บันทึกการขาย' },
   poEntry: { en: 'Purchase / PO', th: 'สั่งซื้อ / PO' },
   arApEntry: { en: 'AR / AP', th: 'ลูกหนี้ / เจ้าหนี้' },
-  // Planning
-  planning: { en: 'Planning', th: 'การวางแผน' },
-  budgetForecast: { en: 'Budget & Forecast', th: 'งบประมาณ & คาดการณ์' },
   // Reports
+  budgetForecast: { en: 'Budget & Forecast', th: 'งบประมาณ & คาดการณ์' },
   pnlReport: { en: 'P&L Report', th: 'รายงาน P&L' },
   psiReport: { en: 'PSI Report', th: 'รายงาน PSI' },
   // Dashboard KPIs

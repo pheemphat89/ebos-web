@@ -53,7 +53,7 @@ export function VarianceTable({
       return next;
     });
 
-  const goYear = (year: number) => router.push(`/planning/budget?year=${year}`);
+  const goYear = (year: number) => router.push(`/reports/budget?year=${year}`);
 
   return (
     <div className="space-y-3">

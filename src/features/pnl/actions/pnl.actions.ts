@@ -146,7 +146,7 @@ export async function savePnlPlanAction(
   // The dashboard's revenue chart falls back actual -> forecast -> budget,
   // so a plan change moves it too.
   revalidatePath("/dashboard");
-  revalidatePath("/planning/budget-forecast");
+  revalidatePath("/reports/budget");
 
   return { ok: true, error: null, saved: upserts.length, cleared };
 }

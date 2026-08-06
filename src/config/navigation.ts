@@ -35,7 +35,6 @@ export type NavGroupId =
   | "overview"
   | "execution"
   | "reports"
-  | "planning"
   | "operations"
   | "configuration";
 
@@ -60,8 +59,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
   { href: "/reports/pnl", labelKey: "pnlReport", icon: FileText, group: "reports" },
   { href: "/reports/psi", labelKey: "psiReport", icon: Grid3x3, group: "reports" },
-
-  { href: "/planning/budget", labelKey: "budgetForecast", icon: CalendarRange, group: "planning" },
+  // Has no data of its own — it reads the same P&L report and asks "are we
+  // on it" instead of "what does the year look like". A separate top-level
+  // group for that was one more click to a different view of one report.
+  { href: "/reports/budget", labelKey: "budgetForecast", icon: CalendarRange, group: "reports" },
 
   { href: "/sales", labelKey: "sales", icon: TrendingUp, group: "operations" },
   { href: "/finance", labelKey: "finance", icon: Wallet, group: "operations" },
@@ -78,7 +79,6 @@ export const NAV_GROUP_ORDER: readonly NavGroupId[] = [
   "overview",
   "execution",
   "reports",
-  "planning",
   "operations",
   "configuration",
 ];

@@ -17,6 +17,10 @@ type Search = Record<string, string | string[] | undefined>;
  * implementation. The plan lives in one place and is keyed in one place;
  * this screen is the other question asked of it, which is not "what does
  * the year look like month by month" but "are we on it".
+ *
+ * Lives under Reports rather than its own nav group: it has no data of its
+ * own, so a separate top-level entry only meant another click to reach a
+ * different view of the same report.
  */
 export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
@@ -29,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
 
   const [lang, role, report] = await Promise.all([
     getLang(),
-    requireGroup("planning"),
+    requireGroup("reports"),
     getPnlReport(year),
   ]);
 

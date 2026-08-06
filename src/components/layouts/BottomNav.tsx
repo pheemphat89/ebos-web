@@ -19,7 +19,7 @@ const PRIMARY_TABS = [
   { href: "/dashboard", labelKey: "home", icon: Home },
   { href: "/execution/sales", labelKey: "execute", icon: PencilLine },
   { href: "/reports/pnl", labelKey: "reports", icon: BarChart3 },
-  { href: "/planning/budget", labelKey: "plan", icon: CalendarRange },
+  { href: "/reports/budget", labelKey: "plan", icon: CalendarRange },
 ] as const;
 
 export function BottomNav({
