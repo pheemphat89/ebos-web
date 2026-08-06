@@ -17,6 +17,7 @@ import {
   Database,
   Wrench,
   Settings,
+  Users,
 } from "lucide-react";
 
 /**
@@ -56,6 +57,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/execution/sales", labelKey: "salesEntry", icon: PencilLine, group: "execution" },
   { href: "/execution/purchase-order", labelKey: "poEntry", icon: PlusCircle, group: "execution" },
   { href: "/execution/ar-ap", labelKey: "arApEntry", icon: ArrowLeftRight, group: "execution" },
+  // A lookup, not a data-entry form — kept in Execution because it is
+  // staff who need a customer's history mid-sale, not just the Owner.
+  { href: "/execution/customers", labelKey: "customers", icon: Users, group: "execution" },
 
   { href: "/reports/pnl", labelKey: "pnlReport", icon: FileText, group: "reports" },
   { href: "/reports/psi", labelKey: "psiReport", icon: Grid3x3, group: "reports" },

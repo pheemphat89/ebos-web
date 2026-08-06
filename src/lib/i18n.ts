@@ -17,6 +17,7 @@ export const t: Record<string, Record<Lang, string>> = {
   salesEntry: { en: 'Sales Record', th: 'บันทึกการขาย' },
   poEntry: { en: 'Purchase / PO', th: 'สั่งซื้อ / PO' },
   arApEntry: { en: 'AR / AP', th: 'ลูกหนี้ / เจ้าหนี้' },
+  customers: { en: 'Customers', th: 'ลูกค้า' },
   // Reports
   budgetForecast: { en: 'Budget & Forecast', th: 'งบประมาณ & คาดการณ์' },
   pnlReport: { en: 'P&L Report', th: 'รายงาน P&L' },
