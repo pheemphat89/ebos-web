@@ -129,7 +129,22 @@ export function shiftIso(iso: string, days: number): string {
  * counted as its own one-off buyer rather than merged with every other
  * blank.
  */
-export function customerKeyOf(order: AnalysableOrder): string {
+/**
+ * The fields customerKeyOf actually reads, factored out so a caller with
+ * just these five — a customer-registry row has no order to build a full
+ * AnalysableOrder from — can key it identically without an unsafe cast.
+ * AnalysableOrder has strictly more fields than this, so every existing
+ * caller keeps typechecking unchanged.
+ */
+export interface CustomerIdentity {
+  id: string;
+  customer_id: string | null;
+  customer_name: string;
+  customer_phone: string | null;
+  member_id: string | null;
+}
+
+export function customerKeyOf(order: CustomerIdentity): string {
   if (order.customer_id) return `id:${order.customer_id}`;
   if (order.member_id) return `member:${order.member_id.trim().toUpperCase()}`;
   if (order.customer_phone) {

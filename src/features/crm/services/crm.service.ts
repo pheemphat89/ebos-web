@@ -9,16 +9,18 @@ import { toSatang } from "@/domain/vat";
 import type { CustomerRow } from "@/database/types/database.types";
 
 /**
- * The customer directory: everybody who has ever bought something,
+ * The customer directory: everybody who has ever bought something, plus
+ * everybody registered through "+ Add customer" who has not bought yet —
  * identified and totalled the same way the Analysis screen does.
  *
- * DELIBERATELY BUILT FROM SALES ORDERS, NOT FROM THE `customers` TABLE.
- * The table only gains a row when an order carries a Member ID (see
- * sales.actions.ts) — a walk-in sale is recorded on the order and nowhere
- * else. A directory sourced from `customers` would silently drop every
- * customer who has never been asked for a member ID, which on this
- * dataset is most of them. The table is still consulted, for the fields
- * an order does not carry: tax ID and a saved address.
+ * BUILT FROM SALES ORDERS FIRST, THE `customers` TABLE SECOND. The table
+ * only gains a row when an order carries a Member ID (see
+ * sales.actions.ts) or somebody is added by hand here — a walk-in sale is
+ * recorded on the order and nowhere else. A directory sourced from
+ * `customers` alone would silently drop every customer who has never been
+ * asked for a member ID, which on this dataset is most of them. The table
+ * is still consulted, for the fields an order does not carry (tax ID, a
+ * saved address) and for people who exist but have not ordered yet.
  *
  * IDENTITY, TOTALS AND STATUS ALL COME FROM THE SAME PLACE AS ANALYSIS:
  * `customerKeyOf` and `contributionOf` from analysis/types/analysis-math,
@@ -28,6 +30,10 @@ import type { CustomerRow } from "@/database/types/database.types";
  * the same customer, and there would be no way to tell which one was
  * wrong.
  */
+
+/** "no_orders" sits outside rhythmOf's three states because it is not a
+ * judgement about rhythm at all — there is no rhythm yet to judge. */
+export type CustomerLifecycle = CustomerStatus | "no_orders";
 
 export interface CustomerSummary {
   /** See customerKeyOf: id, then member ID, then phone, then name. */
@@ -43,11 +49,12 @@ export interface CustomerSummary {
   /** Goods only, ex-VAT, lifetime. Same basis as Analysis. */
   revenueExVat: number;
   grossProfit: number;
-  firstOrder: string;
-  lastOrder: string;
+  /** Null for a registered customer who has never had a counted order. */
+  firstOrder: string | null;
+  lastOrder: string | null;
   typicalGapDays: number | null;
-  daysSinceLastOrder: number;
-  status: CustomerStatus;
+  daysSinceLastOrder: number | null;
+  status: CustomerLifecycle;
 }
 
 export interface CustomerDirectory {
@@ -62,6 +69,18 @@ function addressLineOf(row: CustomerRow | undefined): string | null {
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
+interface Agg {
+  key: string;
+  name: string;
+  phone: string | null;
+  memberId: string | null;
+  orders: number;
+  units: number;
+  revenueExVat: number;
+  grossProfit: number;
+  dates: string[];
+}
+
 export async function getCustomerDirectory(): Promise<CustomerDirectory> {
   const [sales, customers] = await Promise.all([getSalesOrders({}), fetchAll<CustomerRow>("customers")]);
 
@@ -73,17 +92,6 @@ export async function getCustomerDirectory(): Promise<CustomerDirectory> {
   const byMemberId = new Map(customers.rows.filter((c) => c.member_id).map((c) => [c.member_id!, c]));
   const today = todayIso();
 
-  interface Agg {
-    key: string;
-    name: string;
-    phone: string | null;
-    memberId: string | null;
-    orders: number;
-    units: number;
-    revenueExVat: number;
-    grossProfit: number;
-    dates: string[];
-  }
   const byCustomer = new Map<string, Agg>();
 
   for (const order of sales.rows.filter(countsAsRevenue)) {
@@ -112,11 +120,39 @@ export async function getCustomerDirectory(): Promise<CustomerDirectory> {
     byCustomer.set(key, agg);
   }
 
+  // Registered customers with no counted order yet still belong in the
+  // directory -- otherwise "+ Add customer" would create somebody nobody
+  // could find until their first sale. Keyed the identical way an order
+  // from them eventually would be, via the same customerKeyOf, so the row
+  // created here and the order that later arrives resolve to one customer
+  // rather than two.
+  for (const record of customers.rows) {
+    const key = customerKeyOf({
+      id: record.id,
+      customer_id: null,
+      customer_name: record.name,
+      customer_phone: record.phone,
+      member_id: record.member_id,
+    });
+    if (byCustomer.has(key)) continue;
+    byCustomer.set(key, {
+      key,
+      name: record.name,
+      phone: record.phone,
+      memberId: record.member_id,
+      orders: 0,
+      units: 0,
+      revenueExVat: 0,
+      grossProfit: 0,
+      dates: [],
+    });
+  }
+
   const rows: CustomerSummary[] = [...byCustomer.values()]
     .map((agg): CustomerSummary => {
-      const rhythm = rhythmOf(agg.dates, today);
       const sorted = [...agg.dates].sort();
       const record = agg.memberId ? byMemberId.get(agg.memberId) : undefined;
+      const rhythm = agg.dates.length > 0 ? rhythmOf(agg.dates, today) : null;
       return {
         key: agg.key,
         name: agg.name,
@@ -128,11 +164,11 @@ export async function getCustomerDirectory(): Promise<CustomerDirectory> {
         units: agg.units,
         revenueExVat: toSatang(agg.revenueExVat),
         grossProfit: toSatang(agg.grossProfit),
-        firstOrder: sorted[0],
-        lastOrder: sorted[sorted.length - 1],
-        typicalGapDays: rhythm.typicalGapDays,
-        daysSinceLastOrder: rhythm.daysSinceLastOrder,
-        status: rhythm.status,
+        firstOrder: sorted[0] ?? null,
+        lastOrder: sorted[sorted.length - 1] ?? null,
+        typicalGapDays: rhythm?.typicalGapDays ?? null,
+        daysSinceLastOrder: rhythm?.daysSinceLastOrder ?? null,
+        status: rhythm?.status ?? "no_orders",
       };
     })
     .sort((a, b) => b.revenueExVat - a.revenueExVat);

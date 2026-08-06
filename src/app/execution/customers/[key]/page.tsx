@@ -60,13 +60,17 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
       <div className="flex items-center gap-2">
         <CustomerStatusBadge status={summary.status} lang={lang} />
         <span className="text-xs" style={{ color: "var(--muted-foreground)" }}>
-          {summary.typicalGapDays === null
+          {summary.status === "no_orders"
             ? th
-              ? "ยังซื้อครั้งเดียว ยังไม่มีจังหวะให้เทียบ"
-              : "Only one order so far — no rhythm to compare against yet"
-            : th
-              ? `ปกติซื้อทุก ${formatNumber(summary.typicalGapDays)} วัน · ล่าสุดเมื่อ ${formatNumber(summary.daysSinceLastOrder)} วันก่อน`
-              : `Usually orders every ${formatNumber(summary.typicalGapDays)} days · last order ${formatNumber(summary.daysSinceLastOrder)} days ago`}
+              ? "ยังไม่เคยสั่งซื้อ"
+              : "Has not placed an order yet"
+            : summary.typicalGapDays === null || summary.daysSinceLastOrder === null
+              ? th
+                ? "ยังซื้อครั้งเดียว ยังไม่มีจังหวะให้เทียบ"
+                : "Only one order so far — no rhythm to compare against yet"
+              : th
+                ? `ปกติซื้อทุก ${formatNumber(summary.typicalGapDays)} วัน · ล่าสุดเมื่อ ${formatNumber(summary.daysSinceLastOrder)} วันก่อน`
+                : `Usually orders every ${formatNumber(summary.typicalGapDays)} days · last order ${formatNumber(summary.daysSinceLastOrder)} days ago`}
         </span>
       </div>
 
@@ -99,8 +103,8 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           <Field label={th ? "เบอร์โทร" : "Phone"} value={summary.phone ?? "—"} />
           <Field label={th ? "เลขประจำตัวผู้เสียภาษี" : "Tax ID"} value={summary.taxId ?? "—"} />
           <Field label={th ? "ที่อยู่ที่บันทึกไว้" : "Saved address"} value={summary.addressLine ?? "—"} />
-          <Field label={th ? "ซื้อครั้งแรก" : "First order"} value={summary.firstOrder} />
-          <Field label={th ? "ซื้อล่าสุด" : "Last order"} value={summary.lastOrder} />
+          <Field label={th ? "ซื้อครั้งแรก" : "First order"} value={summary.firstOrder ?? "—"} />
+          <Field label={th ? "ซื้อล่าสุด" : "Last order"} value={summary.lastOrder ?? "—"} />
         </div>
       </Card>
 

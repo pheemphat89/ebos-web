@@ -6,7 +6,15 @@ export interface CustomerListFilter {
   status?: string;
 }
 
-export function CustomerFilters({ filter, lang }: { filter: CustomerListFilter; lang: Lang }) {
+export function CustomerFilters({
+  filter,
+  lang,
+  exportHref,
+}: {
+  filter: CustomerListFilter;
+  lang: Lang;
+  exportHref: string;
+}) {
   const th = lang === "th";
 
   const field = "h-9 px-2 rounded-lg border text-sm w-full";
@@ -39,6 +47,7 @@ export function CustomerFilters({ filter, lang }: { filter: CustomerListFilter; 
           </span>
           <select name="status" defaultValue={filter.status ?? "all"} className={field} style={style}>
             <option value="all">{th ? "ทุกสถานะ" : "All statuses"}</option>
+            <option value="no_orders">{th ? "ยังไม่ซื้อ" : "Not purchased yet"}</option>
             <option value="new">{th ? "ลูกค้าใหม่" : "New"}</option>
             <option value="active">{th ? "ลูกค้าประจำ" : "Active"}</option>
             <option value="lapsed">{th ? "หายไปนาน" : "Lapsed"}</option>
@@ -46,7 +55,7 @@ export function CustomerFilters({ filter, lang }: { filter: CustomerListFilter; 
         </label>
       </div>
 
-      <div className="flex items-center gap-2 mt-3">
+      <div className="flex flex-wrap items-center gap-2 mt-3">
         <button
           type="submit"
           className="h-9 px-4 rounded-lg text-sm font-semibold text-white"
@@ -61,6 +70,13 @@ export function CustomerFilters({ filter, lang }: { filter: CustomerListFilter; 
         >
           {th ? "ล้างตัวกรอง" : "Clear"}
         </Link>
+        <a
+          href={exportHref}
+          className="h-9 px-3 rounded-lg border text-sm font-medium flex items-center sm:ml-auto"
+          style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+        >
+          {th ? "⤓ ดาวน์โหลด CSV" : "⤓ Download CSV"}
+        </a>
       </div>
     </form>
   );

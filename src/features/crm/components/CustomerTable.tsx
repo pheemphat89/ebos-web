@@ -11,7 +11,16 @@ import { CustomerStatusBadge } from "./CustomerStatusBadge";
  * customers" table on Analysis, so a name that ranks highly there is easy
  * to find here too.
  */
-export function CustomerTable({ rows, lang }: { rows: CustomerSummary[]; lang: Lang }) {
+export function CustomerTable({
+  rows,
+  lang,
+  totalCount,
+}: {
+  rows: CustomerSummary[];
+  lang: Lang;
+  /** The filtered total, not just what fits on this page. Defaults to rows.length when there is no pagination to account for. */
+  totalCount?: number;
+}) {
   const th = lang === "th";
 
   return (
@@ -24,7 +33,7 @@ export function CustomerTable({ rows, lang }: { rows: CustomerSummary[]; lang: L
           {th ? "ลูกค้าทั้งหมด" : "Customer directory"}
         </h3>
         <span className="text-xs" style={{ color: "var(--muted-foreground)" }}>
-          {formatNumber(rows.length)} {th ? "ราย" : "customers"}
+          {formatNumber(totalCount ?? rows.length)} {th ? "ราย" : "customers"}
         </span>
       </div>
 
@@ -78,12 +87,18 @@ export function CustomerTable({ rows, lang }: { rows: CustomerSummary[]; lang: L
                   {formatTHB(c.grossProfit)}
                 </td>
                 <td className="px-3 py-2.5 text-xs" style={{ color: "var(--muted-foreground)" }}>
-                  <div className="font-mono">{c.lastOrder}</div>
-                  <div>
-                    {th
-                      ? `${formatNumber(c.daysSinceLastOrder)} วันก่อน`
-                      : `${formatNumber(c.daysSinceLastOrder)}d ago`}
-                  </div>
+                  {c.lastOrder === null || c.daysSinceLastOrder === null ? (
+                    <div>{th ? "ยังไม่เคยซื้อ" : "Never ordered"}</div>
+                  ) : (
+                    <>
+                      <div className="font-mono">{c.lastOrder}</div>
+                      <div>
+                        {th
+                          ? `${formatNumber(c.daysSinceLastOrder)} วันก่อน`
+                          : `${formatNumber(c.daysSinceLastOrder)}d ago`}
+                      </div>
+                    </>
+                  )}
                 </td>
                 <td className="px-3 py-2.5">
                   <CustomerStatusBadge status={c.status} lang={lang} />
