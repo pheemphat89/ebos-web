@@ -11,36 +11,16 @@ import {
 } from "../actions/catalog.actions";
 import { idleState, type ActionState } from "../actions/state";
 
-type SectionId = "basic" | "classification" | "pricing" | "inventory" | "dates" | "description";
-
-function Section({
-  id,
-  collapsed,
-  onToggle,
-  title,
-  children,
-}: {
-  id: SectionId;
-  collapsed: Set<SectionId>;
-  onToggle: (id: SectionId) => void;
-  title: string;
-  children: React.ReactNode;
-}) {
-  const isCollapsed = collapsed.has(id);
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => onToggle(id)}
-        className="w-full flex items-center gap-2 mb-3 py-2 px-3 rounded-lg hover:opacity-75 transition"
+      <h4
+        className="font-semibold text-sm mb-3 py-2 px-3 rounded-lg"
         style={{ backgroundColor: "var(--muted)", color: "var(--foreground)" }}
       >
-        <span style={{ fontSize: "10px", color: "var(--primary)", width: "12px", textAlign: "center" }}>
-          {isCollapsed ? "▶" : "▼"}
-        </span>
-        <h4 className="font-semibold text-sm">{title}</h4>
-      </button>
-      {!isCollapsed && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">{children}</div>}
+        {title}
+      </h4>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">{children}</div>
     </div>
   );
 }
@@ -84,22 +64,10 @@ export function ProductForm({
   const th = lang === "th";
   const [state, formAction] = useActionState(createProductAction, idleState);
   const [adding, setAdding] = useState<AddKind | null>(null);
-  const [collapsed, setCollapsed] = useState<Set<SectionId>>(
-    new Set(["basic", "classification", "pricing", "inventory", "dates", "description"])
-  );
   const [formExpanded, setFormExpanded] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const label = (row: LookupRow) => (th ? row.name_th : row.name_en);
-
-  const toggleSection = (id: SectionId) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   return (
     <div className="space-y-4">
@@ -143,7 +111,7 @@ export function ProductForm({
             </button>
           </div>
 
-        <Section id="basic" collapsed={collapsed} onToggle={toggleSection} title={th ? "ข้อมูลพื้นฐาน" : "Basic info"}>
+        <Section title={th ? "ข้อมูลพื้นฐาน" : "Basic info"}>
           <Field label={th ? "รหัสสินค้า (SKU)" : "SKU"} required>
             <input name="sku" required placeholder="COF-ARB-250" className="field-input uppercase" />
           </Field>
@@ -161,7 +129,7 @@ export function ProductForm({
           </Field>
         </Section>
 
-        <Section id="classification" collapsed={collapsed} onToggle={toggleSection} title={th ? "การจำแนก" : "Classification"}>
+        <Section title={th ? "การจำแนก" : "Classification"}>
           <SelectWithAdd
             label={th ? "หมวดหมู่" : "Category"}
             name="category_id"
@@ -201,7 +169,7 @@ export function ProductForm({
           />
         </Section>
 
-        <Section id="pricing" collapsed={collapsed} onToggle={toggleSection} title={th ? "การกำหนดราคา" : "Pricing"}>
+        <Section title={th ? "การกำหนดราคา" : "Pricing"}>
           <Field
             label={th ? "ราคาแนะนำ RRP (รวม VAT)" : "RRP (inc-VAT)"}
             help={
@@ -218,7 +186,7 @@ export function ProductForm({
           </Field>
         </Section>
 
-        <Section id="inventory" collapsed={collapsed} onToggle={toggleSection} title={th ? "สินค้าคงคลัง" : "Inventory"}>
+        <Section title={th ? "สินค้าคงคลัง" : "Inventory"}>
           <Field label={th ? "วิธีคิดสต็อก" : "Inventory model"}>
             <select name="inventory_model" defaultValue="FIFO" className="field-input">
               {["FIFO", "FEFO", "LIFO", "AVERAGE"].map((m) => (
@@ -241,12 +209,12 @@ export function ProductForm({
           </Field>
         </Section>
 
-        <Section id="dates" collapsed={collapsed} onToggle={toggleSection} title={th ? "วันที่" : "Dates"}>
+        <Section title={th ? "วันที่" : "Dates"}>
           <DateField name="mfd" label={th ? "วันที่ผลิต (MFD)" : "MFD"} lang={lang} />
           <DateField name="exp" label={th ? "วันหมดอายุ (EXP)" : "EXP"} lang={lang} />
         </Section>
 
-        <Section id="description" collapsed={collapsed} onToggle={toggleSection} title={th ? "รายละเอียด" : "Description"}>
+        <Section title={th ? "รายละเอียด" : "Description"}>
           <div className="sm:col-span-2">
             <Field label={th ? "รายละเอียด" : "Description"}>
               <textarea name="description" rows={2} className="field-input" />
